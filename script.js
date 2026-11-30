@@ -8373,7 +8373,7 @@ function setupDesktop(){
     const cs=getComputedStyle(box),rows=cs.gridTemplateRows.split(' ').length,cols=cs.gridTemplateColumns.split(' ').length;
     /* the desktop fills downwards, folder windows fill sideways */
     const step_=(DT.win?{ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols}:{ArrowDown:1,ArrowUp:-1,ArrowRight:rows,ArrowLeft:-rows})[e.key];
-    if(step_){e.preventDefault();const j=clamp(DT.sel+step_,0,n-1);select(j);box.children[j].focus({preventScroll:true});sfx('mup')}
+    if(step_){e.preventDefault();const j=!DT.win&&box.classList.contains('grid')?iconStep(DT.sel,e.key):clamp(DT.sel+step_,0,n-1);select(j);box.children[j].focus({preventScroll:true});sfx('mup')}
   });
   const clock=()=>{$('dclock').textContent='3:'+String(7+Math.floor(performance.now()/60000)%53).padStart(2,'0')+' AM'};clock();setInterval(clock,5000);
   drawDesktop();
@@ -8621,35 +8621,93 @@ function winPlace(win,x,y){
 }
 function winReset(win){win.classList.remove('moved','max');win.style.left=win.style.top=''}
 function winFront(win){for(const w of [$('dwin'),$('cmdwin')])w.classList.toggle('front',w===win)}
-/* ---- icons ---- */
+/* ---- icons: they snap to a grid, like a real desktop. the cells are the same ones the tidy layout uses ---- */
 const ICO={drag:null,dragged:0};
-const icoKey=()=>'lh-icons-'+(innerHeight>innerWidth?'p':'l');
-function iconLayout(){
-  const box=$('icons'),saved=lsGet(icoKey(),null);
-  box.classList.toggle('free',!!saved);
-  if(!saved){for(const b of box.children)b.style.left=b.style.top='';return}
-  const W_=box.clientWidth,H_=box.clientHeight;
-  [...box.children].forEach((b,i)=>{const name=FOLDERS.root.items[i].name,at=saved[name]||[.4+(i%4)*.13,.05+Math.floor(i/4)*.3];
-    b.style.left=clamp(at[0]*W_,0,Math.max(0,W_-b.offsetWidth))+'px';b.style.top=clamp(at[1]*H_,0,Math.max(0,H_-b.offsetHeight))+'px'});
+const icoShape=()=>innerHeight>innerWidth?'p':'l';
+const icoKey=()=>'lh-grid-'+icoShape();
+/* kept in memory too, in case the browser won't store anything */
+const ICO_MEM={p:null,l:null};
+const icoSaved=()=>ICO_MEM[icoShape()]||lsGet(icoKey(),null);
+/* how big a cell is here and how many fit on this screen */
+function iconMetrics(){
+  const box=$('icons'),on=box.classList.contains('grid');box.classList.add('grid');
+  const cs=getComputedStyle(box),h=parseFloat(box.dataset.rowh)||0;
+  const w=parseFloat(cs.gridAutoColumns)||100,cg=parseFloat(cs.columnGap)||0,rg=parseFloat(cs.rowGap)||0;
+  const rowh=parseFloat(cs.getPropertyValue('--cellh'))||h||92;
+  const m={w,h:rowh,pw:w+cg,ph:rowh+rg,cols:Math.max(1,Math.floor((box.clientWidth+cg)/(w+cg))),rows:Math.max(1,Math.floor((box.clientHeight+rg)/(rowh+rg)))};
+  if(!on)box.classList.remove('grid');
+  return m;
 }
-function iconFree(){
-  const box=$('icons');if(box.classList.contains('free'))return;
-  const at=[...box.children].map(b=>[b.offsetLeft,b.offsetTop,b.offsetWidth]);
-  box.classList.add('free');[...box.children].forEach((b,i)=>{b.style.left=at[i][0]+'px';b.style.top=at[i][1]+'px';b.style.width=at[i][2]+'px'});
+/* the free cell closest to where an icon wants to be */
+function iconNearest(m,taken,c,r){
+  let best=null,bd=1e9;
+  for(let x=0;x<m.cols;x++)for(let y=0;y<m.rows;y++){
+    if(taken.has(x+','+y))continue;const d=Math.hypot((x-c)*m.pw,(y-r)*m.ph);
+    if(d<bd-.01){bd=d;best=[x,y]}
+  }
+  return best;
+}
+function iconPlace(b,at){b.dataset.col=at[0];b.dataset.row=at[1];b.style.gridColumn=at[0]+1;b.style.gridRow=at[1]+1}
+function iconTidy(){const box=$('icons');box.classList.remove('grid');for(const b of box.children){b.style.gridColumn=b.style.gridRow='';delete b.dataset.col;delete b.dataset.row}}
+function iconLayout(){
+  const box=$('icons'),saved=icoSaved();
+  iconTidy();if(!saved||!box.clientHeight)return;
+  const m=iconMetrics(),list=[...box.children];
+  if(m.cols*m.rows<list.length)return;   /* a screen too small for the grid just gets the tidy layout */
+  box.classList.add('grid');
+  const taken=new Set(),waiting=[];
+  /* everyone whose own cell is there gets it first, then the rest take whatever's closest */
+  list.forEach((b,i)=>{const at=saved[FOLDERS.root.items[i].name];
+    if(at&&at[0]<m.cols&&at[1]<m.rows&&!taken.has(at[0]+','+at[1])){taken.add(at[0]+','+at[1]);iconPlace(b,at)}else waiting.push([b,at||[0,0]])});
+  for(const [b,want] of waiting){const at=iconNearest(m,taken,Math.min(want[0],m.cols-1),Math.min(want[1],m.rows-1));taken.add(at[0]+','+at[1]);iconPlace(b,at)}
+}
+/* first drag: give every icon the cell it's already sitting in */
+function iconPin(){
+  const box=$('icons');if(box.classList.contains('grid'))return true;
+  const m=iconMetrics(),list=[...box.children];if(m.cols*m.rows<list.length)return false;
+  const at=list.map((b,i)=>[Math.floor(i/m.rows),i%m.rows]);
+  box.classList.add('grid');list.forEach((b,i)=>iconPlace(b,at[i]));return true;
 }
 function iconSave(){
-  const box=$('icons'),out={};[...box.children].forEach((b,i)=>out[FOLDERS.root.items[i].name]=[b.offsetLeft/box.clientWidth,b.offsetTop/box.clientHeight]);lsSet(icoKey(),out);
+  const out={};[...$('icons').children].forEach((b,i)=>out[FOLDERS.root.items[i].name]=[+b.dataset.col,+b.dataset.row]);
+  ICO_MEM[icoShape()]=out;lsSet(icoKey(),out);
 }
-function iconArrange(){try{localStorage.removeItem('lh-icons-p');localStorage.removeItem('lh-icons-l')}catch(_){}drawDesktop()}
+function iconArrange(){ICO_MEM.p=ICO_MEM.l=null;try{localStorage.removeItem('lh-grid-p');localStorage.removeItem('lh-grid-l')}catch(_){}drawDesktop()}
+/* where would the icon being dragged land right now? */
+function iconTarget(d){
+  const m=d.m,taken=new Set([...$('icons').children].filter(b=>b!==d.b).map(b=>b.dataset.col+','+b.dataset.row));
+  return iconNearest(m,taken,clamp(Math.round((d.ox+d.dx)/m.pw),0,m.cols-1),clamp(Math.round((d.oy+d.dy)/m.ph),0,m.rows-1));
+}
+function iconDrop(){const d=ICO.drag;if(!d)return;$('icoghost').hidden=true;d.b.classList.remove('dragging');d.b.style.transform=''}
+/* arrow keys go to whatever is actually in that direction */
+function iconStep(from,key){
+  const dir={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[key],list=[...$('icons').children],a=list[from];if(!dir||!a)return null;
+  let best=null,bd=1e9;
+  list.forEach((b,i)=>{const dx=b.dataset.col-a.dataset.col,dy=b.dataset.row-a.dataset.row,ahead=dx*dir[0]+dy*dir[1],side=Math.abs(dx*dir[1])+Math.abs(dy*dir[0]);
+    if(ahead>0&&ahead+side*2.5<bd){bd=ahead+side*2.5;best=i}});
+  return best??from;
+}
 function setupIconDrag(){
   const box=$('icons');
-  box.addEventListener('pointerdown',e=>{const b=e.target.closest('.file');if(!b||DT.busy||e.button>0)return;ICO.drag={b,id:e.pointerId,x:e.clientX,y:e.clientY,on:false}});
+  box.addEventListener('pointerdown',e=>{const b=e.target.closest('.file');if(!b||DT.busy||e.button>0||ICO.drag?.on)return;ICO.drag={b,id:e.pointerId,x:e.clientX,y:e.clientY,on:false}});
   addEventListener('pointermove',e=>{
     const d=ICO.drag;if(!d||e.pointerId!==d.id)return;
-    if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<(e.pointerType==='mouse'?6:14))return;d.on=true;iconFree();d.ox=d.b.offsetLeft;d.oy=d.b.offsetTop;d.b.classList.add('dragging')}
-    d.b.style.left=clamp(d.ox+e.clientX-d.x,0,box.clientWidth-d.b.offsetWidth)+'px';d.b.style.top=clamp(d.oy+e.clientY-d.y,0,box.clientHeight-d.b.offsetHeight)+'px';
+    if(!d.on){
+      if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<(e.pointerType==='mouse'?6:14))return;
+      if(!d.b.isConnected||!iconPin()){ICO.drag=null;return}
+      d.on=true;d.m=iconMetrics();d.ox=d.b.offsetLeft;d.oy=d.b.offsetTop;d.b.classList.add('dragging');
+    }
+    d.dx=clamp(e.clientX-d.x,-d.ox,box.clientWidth-d.b.offsetWidth-d.ox);d.dy=clamp(e.clientY-d.y,-d.oy,box.clientHeight-d.b.offsetHeight-d.oy);
+    d.b.style.transform=`translate(${d.dx}px,${d.dy}px)`;
+    /* a faint box shows the cell it will snap into */
+    const at=iconTarget(d),g=$('icoghost');g.hidden=false;
+    Object.assign(g.style,{left:box.offsetLeft+at[0]*d.m.pw+'px',top:box.offsetTop+at[1]*d.m.ph+'px',width:d.m.w+'px',height:d.m.h+'px'});
   });
-  const end=e=>{const d=ICO.drag;if(!d||e.pointerId!==d.id)return;ICO.drag=null;if(d.on){d.b.classList.remove('dragging');ICO.dragged=performance.now();iconSave()}};
+  const end=e=>{
+    const d=ICO.drag;if(!d||e.pointerId!==d.id)return;
+    if(d.on){const at=e.type==='pointerup'&&d.b.isConnected?iconTarget(d):null;iconDrop();if(at){iconPlace(d.b,at);iconSave();sfx('mup')}ICO.dragged=performance.now()}
+    ICO.drag=null;
+  };
   addEventListener('pointerup',end);addEventListener('pointercancel',end);
   /* a drag shouldn't count as a click. this listener runs before the one that opens files */
   box.addEventListener('click',e=>{if(performance.now()-ICO.dragged<350){e.stopImmediatePropagation();e.preventDefault()}},true);
@@ -8706,7 +8764,7 @@ function setupDeskPlus(){
   $('optthemes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){auInit();sfx('mup');setTheme(b.dataset.theme);deskOptDraw()}});
   $('opticons').addEventListener('click',()=>{auInit();sfx('ui');iconArrange()});
   setupIconDrag();setupContext();
-  let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{wallPaint();if(G.mode==='title'){iconLayout();for(const w of [$('dwin'),$('cmdwin')])if(w.classList.contains('moved'))winPlace(w,w.offsetLeft,w.offsetTop)}},150)});
+  let t=0;addEventListener('resize',()=>{if(ICO.drag){iconDrop();ICO.drag=null}clearTimeout(t);t=setTimeout(()=>{wallPaint();if(G.mode==='title'){iconLayout();for(const w of [$('dwin'),$('cmdwin')])if(w.classList.contains('moved'))winPlace(w,w.offsetLeft,w.offsetTop)}},150)});
   /* the pictures decode in the background: paint again once they're all in */
   const wait=()=>{wallPaint();if(loaded<Object.keys(SRC).length)setTimeout(wait,250);else wallPaint(true)};wait();
   iconLayout();
@@ -9007,7 +9065,7 @@ function restartTap(e){
   const b=e.currentTarget;if(RS.armed===b){restartLevel();return}
   restartReset();RS.armed=b;b.textContent='Tap again to restart';sfx('ui');RS.t=setTimeout(restartReset,3000);
 }
-function show(id){if(id==='pause'||id==='dead')restartReset();if(IN.resetPad)IN.resetPad();for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!==id;$('touch').classList.toggle('off',G.mode!=='play');$('pausebtn').hidden=G.mode!=='play'}
+function show(id){if(id==='pause'||id==='dead')restartReset();if(IN.resetPad)IN.resetPad();for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!==id;$('touch').classList.toggle('off',G.mode!=='play');$('pausebtn').hidden=G.mode!=='play';if(id==='title'&&typeof iconLayout==='function')iconLayout()}
 function loadArea(i,training,custom){
   G.training=!!training;G.areaI=training?0:i;G.area=custom||(training?TRAINING:longArea(G.level,i));G.sub=null;G.cpWave=0;
   Object.assign(G,{echoes:[],junkT:2.5,carT:4,rumbleT:2,boomAt:-9,enemies:[],shots:[],drops:[],hazards:[],debris:[],pickups:[],summons:[],bandCd:0,wave:0,waveT:1.6,cam:0,combo:0,comboT:0,style:0,recent:[],cleared:false,banner:G.area.long&&!training?5:3.4,moonT:0,deadT:0,won:false,winT:0});

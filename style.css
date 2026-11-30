@@ -309,7 +309,7 @@ body.editing #touch *,body.editing #pausebtn{pointer-events:none!important}
 .logo h1{font-size:clamp(44px,12vmin,96px);color:#f4f0ff;text-shadow:4px 0 #ff7ad9,-4px 0 #5de2ee,0 6px 0 #0004}
 .logo p{font-size:clamp(17px,3.4vmin,26px);color:#d8f6f4;letter-spacing:.08em}
 .sticky{position:absolute;right:5%;top:7%;width:150px;padding:10px 12px 14px;background:#fff1a0;color:#3a2d10;font-size:18px;line-height:1.05;transform:rotate(4deg);box-shadow:3px 5px 0 #0004}
-#icons{position:absolute;left:8px;top:8px;bottom:44px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,92px);grid-auto-columns:100px;gap:2px 4px;align-content:start;justify-content:start}
+#icons{position:absolute;left:8px;top:8px;bottom:44px;display:grid;grid-auto-flow:column;--cellh:92px;grid-template-rows:repeat(auto-fill,92px);grid-auto-columns:100px;gap:2px 4px;align-content:start;justify-content:start}
 .file{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:4px 2px;background:none;border:1px dotted transparent;font:inherit;color:#1d1530;cursor:pointer;touch-action:manipulation;min-width:0}
 .file svg,.file .exe{width:54px;height:48px;display:block;flex:none}
 .file .exe{position:relative;background:#e4e0ec;border:2px solid;border-color:#fff #4a4458 #4a4458 #fff;box-shadow:2px 2px 0 #0003}
@@ -358,7 +358,7 @@ body.busy,body.busy *{cursor:progress!important}
 @media (orientation:portrait){.logo{left:calc(50% + 50px);top:79%}.logo h1{font-size:clamp(36px,11vw,64px)}.logo p{font-size:15px;letter-spacing:.02em}.sticky{right:3%;top:5%;width:128px;font-size:16px}#dtip{visibility:hidden}}
 @media (max-height:470px) and (orientation:landscape){
   .taskbar{height:32px}#startmenu{bottom:32px}#dstart,#dtask,#dclock{height:25px;line-height:17px;font-size:16px}#dclock{line-height:21px}
-  #icons{top:4px;bottom:36px;grid-template-rows:repeat(auto-fill,86px);grid-auto-columns:96px}
+  #icons{top:4px;bottom:36px;--cellh:86px;grid-template-rows:repeat(auto-fill,86px);grid-auto-columns:96px}
   #icons .file{padding:2px 0;gap:2px}#icons .file svg,#icons .file .exe{width:42px;height:37px}#icons .fname{font-size:15px}
   .sticky{display:none}
   .explorer.win{width:min(440px,calc(100% - 20px));top:calc(50% - 16px);max-height:calc(100% - 40px)}.explorer .bar{font-size:16px}#dclose{height:20px;font-size:14px}
@@ -368,7 +368,7 @@ body.busy,body.busy *{cursor:progress!important}
   #startlist button{font-size:16px;padding:3px 12px}
 }
 @media (max-height:400px) and (orientation:landscape){
-  #icons{grid-template-rows:repeat(auto-fill,74px);gap:1px 4px}#icons .file{padding:1px 0;gap:1px}#icons .file svg,#icons .file .exe{width:38px;height:33px}#icons .fname{font-size:14px;line-height:1}
+  #icons{--cellh:74px;grid-template-rows:repeat(auto-fill,74px);gap:1px 4px}#icons .file{padding:1px 0;gap:1px}#icons .file svg,#icons .file .exe{width:38px;height:33px}#icons .fname{font-size:14px;line-height:1}
 }
 #note{background:#0b0612b0}
 #note .win{margin:auto;width:min(520px,100%);max-height:100%;display:flex;flex-direction:column}
@@ -432,9 +432,10 @@ body.busy,body.busy *{cursor:progress!important}
 .wall:not([data-wall=classic]) .logo p{color:#fff;text-shadow:0 0 6px #1d1530,1px 1px 0 #1d1530,0 0 3px #1d1530}
 .wall .logo,.wall .sticky{z-index:1}
 #icons{pointer-events:none;z-index:1}#icons .file{pointer-events:auto;touch-action:none}
-#icons.free{display:block;right:0}#icons.free .file{position:absolute;width:100px}
-#icons .file.dragging{opacity:.75;z-index:3}
-@media (max-height:470px) and (orientation:landscape){#icons.free .file{width:96px}}
+/* moved icons: placed cell by cell, across the whole desktop */
+#icons.grid{right:4px;grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:var(--cellh);grid-template-columns:none}
+#icons .file.dragging{opacity:.75;z-index:3;position:relative}
+#icoghost{position:absolute;z-index:1;pointer-events:none;border:1px dashed #fff;background:#ffffff26;box-shadow:0 0 0 1px #0006}#icoghost[hidden]{display:none}
 .winbtns{display:flex;gap:3px;flex:none}
 .winbtns button{font:inherit;font-size:16px;line-height:1;background:#c9c5cf;color:#1d1530;border:2px solid;border-color:#fff #332d40 #332d40 #fff;width:28px;height:24px;cursor:pointer;touch-action:manipulation;padding:0}
 .explorer .bar,#cmdbar,#optbar{cursor:move;touch-action:none}
