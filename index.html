@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lucid Heels</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c" aria-label="Lucid Heels game screen"></canvas>
+<div id="overlay" aria-hidden="true"></div>
+<div id="title" class="screen">
+<div class="wall" aria-hidden="true"><div class="logo"><h1>LUCID HEELS</h1><p>a weirdcore hack &amp; slash</p></div><div class="sticky">note to self:<br>open a file with two<br>taps (or clicks).<br>do NOT wake up.</div></div>
+<div id="icons" role="group" aria-label="Desktop"></div>
+<div class="explorer win" id="dwin" role="dialog" aria-labelledby="wtitle" hidden>
+<div class="bar"><span id="wtitle">File Explorer</span><button id="dclose" aria-label="Close window">✕</button></div>
+<div class="tools"><button id="dback" aria-label="Back">◀ Back</button><div class="addr"><span id="dpath">C:\LUCID_HEELS</span></div></div>
+<div class="pane"><div id="files" role="group" aria-label="Files"></div>
+<div id="movesview" class="movesui" hidden></div>
+<div id="notesview" hidden><div id="notetabs"></div><div id="notepage" class="paper" tabindex="0"></div></div>
+<div id="readme" hidden>
+<p class="pc"><b>KEYBOARD + MOUSE</b><br>A/D move · W up (^) · S down · Space jump<br>Left click or J light · Right click or K heavy<br>Middle click or I special · Shift or L dash<br>Esc opens the move list</p>
+<p class="mob"><b>TOUCH</b><br>Arrows or joystick, plus your buttons.<br>Open controls.cfg (or ❚❚ then Edit controls) to move, swap and resize them.<br>Sideways is best. ❚❚ opens the move list.</p>
+<p><b>NOTE</b><br>"Back" means away from the enemy you're facing.<br>Tap a combo in the move list to pin it on screen.</p></div></div>
+<div class="status"><span id="dstat"></span><span id="dhow"></span></div>
+</div>
+<div id="startmenu" hidden><div class="side" aria-hidden="true">LUCID OS</div><div id="startlist"></div></div>
+<div class="taskbar"><button id="dstart" aria-expanded="false"><b>◆</b> start</button><button id="dtask" hidden></button><span id="dtip"></span><button id="dvol" aria-label="Volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#1d1530"/><path d="M16 8.5q3 3.5 0 7M18.5 5.5q5.5 6.500 0 13" fill="none" stroke="#1d1530" stroke-width="2" stroke-linecap="round"/></svg></button><span id="dclock">3:07 AM</span></div>
+</div>
+<div id="zoom" hidden aria-hidden="true"></div>
+<div id="mixer" hidden><div class="win" role="dialog" aria-modal="true" aria-labelledby="mixname"><div class="bar"><span id="mixname">volume.cfg</span><button id="mixclose" aria-label="Close volume">✕</button></div><div class="body"><div id="mixrows"></div><div class="mixfoot"><button class="b" id="mixtest">Test hit</button><button class="b" id="mixreset">Reset</button><button class="b" id="mixdone">Done</button></div></div></div></div>
+<div id="pause" class="screen" hidden><div class="win"><div class="bar"><span>moves.txt</span><span>paused</span></div><div class="body">
+<button class="b" id="resume" data-playb>Resume</button><button class="b" id="restart">Restart Level</button><button class="b" id="volopen">Volume</button><button class="b" id="gfx">Graphics</button><button class="b mobb" id="ctlopen">Edit controls</button><button class="b" id="quit">Quit</button>
+<button class="b" id="unpin" hidden>Unpin guide</button>
+<p id="facing" role="status"></p>
+<div id="combos" class="movesui"></div>
+<template id="tipsrc">
+<section><h3>Combo records</h3><p>Keeping a combo alive, staying in the air while you hit (don't touch the ground) and using lots of different moves all pay bonuses. The longer a combo is held, the more the whole thing multiplies. Your best of each is graded when you wake up.</p></section>
+<section><h3>Style and ranks</h3><p>The bar fills as you hit, holds a moment, then drains. When a combo ends, its score is multiplied by your best rank (up to ×5). Getting hit pays half. New moves, launches, pauses, motions, chases, air time, long chains, dodges (dash through an attack) and quicktimes (only just missing one) earn bonuses. Higher rank = more signal.</p></section>
+<section><h3>Wake-up grade</h3><p>Graded on style, time, deaths, quicktimes and your combo records. Optional bonuses add extra points: no hits all level, a clean area, 10 or 30 seconds in the air, a 60 second combo, a 100 hit combo, 20 moves in one combo, the top style rank and a fast finish. Skipping them costs nothing. Tip for long air combos: hold DOWN and hit LIGHT above an enemy to bounce off them.</p></section>
+<section><h3>Doors &amp; clearing</h3><p>Every door waits for you: stand at it and press ^ (up). Each area has a minimum number of enemies to beat before its exit opens. Beating the rest is your choice, and a full clear pays extra.</p></section>
+<section><h3>Maze dreams</h3><p>Grandma's Greenhouse and the Porcelain Picnic are mazes, three floors high. Jump up through the holes (arrows point the way). Enemies are spread all through them, there is more than one route, and some walls break to make shortcuts. Yellow arrows mean a wall only breaks at speed. The Greenhouse exit also needs a key hidden in the maze.</p></section>
+<section><h3>Forgottens</h3><p>Those mazes each hide three secret labyrinths. Some walls that look completely normal are fake, and there's a pitch black space behind them. Hit one until it gives. Some ONLY break if you barrel into them at speed. The shadow clears and there's a door: press ^ at it. Things are guarding what's inside, so beat enough of them to unseal the jar. Shards are extra style. Remembering them counts towards 100%.</p></section>
+<section><h3>maj3sty_motel</h3><p><b>Lobby:</b> find the backroom key. <b>Backroom:</b> the MAIN key opens the very last door. The room keys (103, 203, 303, 403) are optional, some behind breakable walls. Then get back through the lobby and take the lift.</p><p><b>Floors 1-3:</b> beat most of the staff and grab the LIFT PASS off the shelves. <b>Floor 4:</b> mind the holes, and don't stand on cracked boards. Falling costs a bit of SELF and puts you back on solid ground.</p><p>Some doors are worth a second look. If something belongs to a boss and gets loose (a bucket, a tyre), <b>whack it back into him</b> to stun him. Press <b>^</b> at doors and at the lift panel.</p></section>
+<section><h3>Bunny hop</h3><p>Run, jump, then press JUMP again right as you land. Each good hop stacks speed. Keep holding your arrow. At ×3 or more, a ground attack slides you in, and hops during a combo add style.</p><p><b>Speedrunning:</b> DASH keeps your momentum. Press JUMP during a ground dash (or just after) for a fast dash hop, then keep hopping. Hopping alone only gets you so fast. After each hop, one more dash (in the air or as you land) adds extra speed, and your hops keep it. Keep the chain going to reach top speed. You lose it if you stay on the ground too long, turn around, hit a wall or get hit. To stop short after a dash, hold the opposite arrow.</p><p><b>Speed pogo:</b> while running, jump and hold DOWN + LIGHT over an enemy. You bounce off, keep your speed and gain a bit more. It also gives you your double jump and air dash back.</p></section>
+<section><h3>Good to know</h3><p>Forward means toward the enemy you're facing. DASH makes you invincible and cancels attacks; use it while the star is on someone to chase them. Hitting shots sends them back. Double jump resets air moves. On keyboard: LIGHT is left click or J, HEAVY is right click or K, S is middle click or I, up is W or the up arrow, jump is Space.</p></section>
+<section><h3>c_i_t_y.exe survival</h3><p>A yellow line under a health bar means armour: keep hitting (heavies and specials count extra) until it cracks. Suits dodge your first swing, so bait it and hit again. Walk-signal heads heal others, so smack them to cut the call. Jump the traffic, leave the red circles, and lure enemies into both.</p></section>
+<section><h3>Lucid Nightmare</h3><p>The 28-step monster. Open <b>combo_trial.exe</b> on the desktop: it shows every step live, arrows and all.</p></section></template>
+</div></div></div></div>
+<div id="note" class="screen" hidden><div class="win"><div class="bar"><span id="notename">Notes.ntp</span><span>found</span></div>
+<div id="notepaper" class="paper" tabindex="0"></div>
+<div class="notefoot"><span>saved to Notes.ntp on the desktop</span><button class="b" id="noteclose">Keep dreaming</button></div></div></div>
+<div id="dead" class="screen" hidden><div class="win"><div class="bar"><span>error</span><span>✕</span></div><div class="body"><h1>YOU WOKE UP</h1><p id="deadtext">Are you sure?</p><div id="endstats" hidden></div><button class="b" id="retry" data-playb>No, go back</button><button class="b" id="deadrestart">Restart Level</button><button class="b" id="deadquit" hidden>Desktop</button></div></div></div>
+<div id="wake" hidden data-phase="">
+<canvas id="static"></canvas>
+<div id="morning"><canvas id="room" width="1280" height="720" role="img" aria-label="A lived-in bedroom in morning light, seen from the bed, with a grandfather clock, bookcase and a teddy bear. A red balloon bounces by the window, birds fly past outside and dust glitters in the sunbeams."></canvas><canvas id="roomsoft" width="320" height="180" aria-hidden="true"></canvas><div id="roomglare" aria-hidden="true"></div><p id="woke">You woke up.</p></div>
+<div id="report"></div>
+</div>
+<div id="ctlveil" hidden></div>
+<div id="ctlpanel" role="dialog" aria-label="Edit controls" hidden><div id="ctlbar"><span>controls.cfg</span><span id="ctlwhich"></span></div><div class="in">
+<div id="ctlscheme"><button data-s="arrows">Arrows</button><button data-s="stick">Joystick</button></div>
+<p>Drag to move. Drop on another to swap.</p>
+<div class="ctlrow"><b id="ctlname">LIGHT</b><span style="flex:1"></span><span id="ctlpct">100%</span></div>
+<div class="ctlrow"><button id="ctlminus" aria-label="Smaller">−</button><input type="range" id="ctlsize" step="5" aria-label="Button size"><button id="ctlplus" aria-label="Bigger">+</button></div>
+<div class="ctlfoot"><button id="ctlflip">Flip sides</button><button id="ctlreset">Reset</button><button id="ctldone">Done</button></div>
+</div></div>
+<button id="pausebtn" aria-label="Pause and show moves" hidden>❚❚</button>
+<div id="touch" class="off"><div id="stick" aria-label="Joystick"><div id="nub"></div></div><div id="dpad" aria-label="Arrow buttons"><span data-d="up"></span><span data-d="left"></span><span data-d="right"></span><span data-d="down"></span></div>
+<div id="btns"><div data-a="light">LIGHT</div><div data-a="heavy">HEAVY</div><div data-a="jump">JUMP</div><div data-a="dash">DASH</div><div data-a="special">S</div></div></div>
+<script src="assets.js"></script>
+<script src="script.js"></script></body></html>
