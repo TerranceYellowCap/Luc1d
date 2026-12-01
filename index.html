@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6824ec65"></head><body>
+<link rel="stylesheet" href="style.css?v=a601816d"></head><body>
 <canvas id="c" aria-label="Lucid Heels game screen"></canvas>
 <div id="overlay" aria-hidden="true"></div>
 <div id="title" class="screen">
@@ -35,8 +35,9 @@
 </div>
 <div id="zoom" hidden aria-hidden="true"></div>
 <div id="mixer" hidden><div class="win opt" role="dialog" aria-modal="true" aria-labelledby="mixname"><div class="bar" id="optbar"><span id="mixname">options.cfg</span><button id="mixclose" aria-label="Close options">✕</button></div>
-<div id="opttabs" role="tablist"><button data-t="gfx">Graphics</button><button data-t="sound">Volume</button><button data-t="sfx">SFX</button><button data-t="colour">Colour aid</button><button data-t="desk">Desktop</button><button data-t="ctl">Controls</button></div>
+<div id="opttabs" role="tablist"><button data-t="ult">Ults</button><button data-t="gfx">Graphics</button><button data-t="sound">Volume</button><button data-t="sfx">SFX</button><button data-t="colour">Colour aid</button><button data-t="desk">Desktop</button><button data-t="ctl">Controls</button></div>
 <div class="body" id="optbody">
+<section data-p="ult"><p class="optnote" id="ultnote"></p><div id="ultlist"></div></section>
 <section data-p="gfx"><div class="optlab">Quality</div><div class="seg" id="optq"><button data-v="auto">Auto</button><button data-v="pretty">Pretty</button><button data-v="smooth">Smooth</button></div><p class="optnote" id="optqnote"></p>
 <div class="toggles" id="optfeel"></div><p class="optnote">Lagging? Pick Smooth. The FPS counter shows how fast your device is really running.</p></section>
 <section data-p="sound"><div id="mixrows"></div><div class="mixfoot"><button class="b" id="mixtest">Test hit</button><button class="b" id="mixreset">Reset</button></div></section>
@@ -59,8 +60,9 @@
 <section><h3>Wake-up grade</h3><p>Graded on style, time, deaths, quicktimes and your combo records. Get SSS on every one of those lines for an L (Lucid) rank. Optional bonuses add extra points: no hits all level, a clean area, 10 or 30 seconds in the air, a 60 second combo, a 100 hit combo, 20 moves in one combo, the top style rank and a fast finish. Skipping them costs nothing. Tip for long air combos: hold DOWN and hit LIGHT above an enemy to bounce off them.</p></section>
 <section><h3>Doors &amp; clearing</h3><p>Every door waits for you: stand at it and press ^ (up). Each area has a minimum number of enemies to beat before its exit opens. Beating the rest is your choice, and a full clear pays extra.</p></section>
 <section><h3>Maze dreams</h3><p>Grandma's Greenhouse and the Porcelain Picnic are mazes, three floors high. Jump up through the holes (arrows point the way). Enemies are spread all through them, there is more than one route, and some walls break to make shortcuts. Yellow arrows mean a wall only breaks at speed. The Greenhouse exit also needs a key hidden in the maze.</p></section>
-<section><h3>Forgottens</h3><p>Those mazes each hide three secret labyrinths. Some walls that look completely normal are fake, and there's a pitch black space behind them. Hit one until it gives. Some ONLY break if you barrel into them at speed. The shadow clears and there's a door: press ^ at it. Things are guarding what's inside, so beat enough of them to unseal the jar. Shards are extra style. Remembering them counts towards 100%.</p></section>
+<section><h3>Forgottens</h3><p>Those mazes each hide three secret labyrinths, and trail.dll hides three more. Some walls that look completely normal are fake, and there's a pitch black space behind them. Hit one until it gives. Some ONLY break if you barrel into them at speed. The shadow clears and there's a door: press ^ at it. Things are guarding what's inside, so beat enough of them to unseal the jar. Shards are extra style. Remembering them counts towards 100%.</p></section>
 <section><h3>maj3sty_motel</h3><p><b>Lobby:</b> find the backroom key. <b>Backroom:</b> the MAIN key opens the very last door. The room keys (103, 203, 303, 403) are optional, some behind breakable walls. Then get back through the lobby and take the lift.</p><p><b>Floors 1-3:</b> beat most of the staff and grab the LIFT PASS off the shelves. <b>Floor 4:</b> mind the holes, and don't stand on cracked boards. Falling costs a bit of SELF and puts you back on solid ground.</p><p>Some doors are worth a second look. If something belongs to a boss and gets loose (a bucket, a tyre), <b>whack it back into him</b> to stun him. Press <b>^</b> at doors and at the lift panel.</p></section>
+<section><h3>trail.dll</h3><p>A long walk to the campsite, and it's a hard one. <b>Mushroom pixie:</b> if she touches you, toadstools grow on you and drain your SELF. Each DASH shakes one off. <b>Lantern:</b> when it jumps, get out from underneath. Falling hurts it, hit or miss, and leaves it lying there. <b>The Wisdom Tree:</b> it barely feels you while its sap sacs are full. Pop them on its roots (they grow back). Pop all four and it buckles. When it calls the sun, stand under a leaf tree. Three waterfalls hide Forgottens: stand in front and press ^.</p></section>
 <section><h3>Bunny hop</h3><p>Run, jump, then press JUMP again right as you land. Each good hop stacks speed. Keep holding your arrow. At ×3 or more, a ground attack slides you in, and hops during a combo add style.</p><p><b>Speedrunning:</b> DASH keeps your momentum. Press JUMP during a ground dash (or just after) for a fast dash hop, then keep hopping. Hopping alone only gets you so fast. After each hop, one more dash (in the air or as you land) adds extra speed, and your hops keep it. Keep the chain going to reach top speed. You lose it if you stay on the ground too long, turn around, hit a wall or get hit. To stop short after a dash, hold the opposite arrow.</p><p><b>Speed pogo:</b> while running, jump and hold DOWN + LIGHT over an enemy. You bounce off, keep your speed and gain a bit more. It also gives you your double jump and air dash back.</p></section>
 <section><h3>Good to know</h3><p>Forward means toward the enemy you're facing. DASH makes you invincible and cancels attacks; use it while the star is on someone to chase them. Hitting shots sends them back. Double jump resets air moves. On keyboard: LIGHT is left click or J, HEAVY is right click or K, S is middle click or I, up is W or the up arrow, jump is Space.</p></section>
 <section><h3>c_i_t_y.exe survival</h3><p>A yellow line under a health bar means armour: keep hitting (heavies and specials count extra) until it cracks. Suits dodge your first swing, so bait it and hit again. Walk-signal heads heal others, so smack them to cut the call. Jump the traffic, leave the red circles, and lure enemies into both.</p></section>
@@ -86,5 +88,5 @@
 <button id="pausebtn" aria-label="Pause and show moves" hidden>❚❚</button>
 <div id="touch" class="off"><div id="stick" aria-label="Joystick"><div id="nub"></div></div><div id="dpad" aria-label="Arrow buttons"><span data-d="up"></span><span data-d="left"></span><span data-d="right"></span><span data-d="down"></span></div>
 <div id="btns"><div data-a="light">LIGHT</div><div data-a="heavy">HEAVY</div><div data-a="jump">JUMP</div><div data-a="dash">DASH</div><div data-a="special">S</div></div></div>
-<script src="assets.js?v=8865486b"></script>
-<script src="script.js?v=d6ae36e0"></script></body></html>
+<script src="assets.js?v=be2fb535"></script>
+<script src="script.js?v=206ee71d"></script></body></html>
