@@ -2244,7 +2244,7 @@ function poolParts(e){
       const lean=wind?-.2:hit&&!e.air?.16:0,step_=Math.abs(e.vx)>14?Math.abs(s(t*7))*7:0;
       return[['maidenS',wind?R(-3.5,3.5):0,-81-step_,72,hurt?-.4:lean+(step_?s(t*7)*.07:s(t*1.3)*.02),-1]]}
     case'teapot':{const pour=hit?.55:wind?-.28:0;return[
-      ['teapot',wind?R(-2,2):0,-40-(Math.abs(e.vx)>20?Math.abs(s(t*12))*9:0),104,hurt?s(t*21)*.45:pour+s(t*3)*.05,-1]]}
+      ['teapot',(wind?R(-2,2):0)+3,-52-(Math.abs(e.vx)>20?Math.abs(s(t*12))*9:0),115,hurt?s(t*21)*.45:pour+s(t*3)*.05,-1]]}
     case'warden':{
       const H_=wardHands(e),j=wind?R(-3,3):0,float=s(t*1.5)*6;
       const out=[['mBody',j,WARD.body.cy+float,WARD.body.w,hurt?-.18:s(t*1.1)*.025,-1]];
@@ -2349,7 +2349,7 @@ function poolThink(e,dt,C){
     case'teapot':
       if(e.ai==='idle'){face();move(ad<220?-Math.sign(dx)*d.spd:ad>390?Math.sign(dx)*d.spd:0);if(may&&ad<540)go('wind')}
       else if(e.ai==='wind'){move(0);if(Math.random()<dt*16)fx({k:'puff',x:e.x+e.face*50,y:e.y-66,vx:e.face*30,vy:-70,r:R(4,8),life:.5});if(e.at>.65){go('strike');e.n=0}}
-      else{move(0);if(e.n<3&&e.at>e.n*.2){face();shoot(e,'mOrb',50,-58,300+e.n*55,28,11,8,760);e.n++}if(e.at>.8){go('idle');e.cd=R(1.7,2.8)}}
+      else{move(0);if(e.n<3&&e.at>e.n*.2){face();shoot(e,'mOrb',58,-84,300+e.n*55,28,11,8,760);e.n++}if(e.at>.8){go('idle');e.cd=R(1.7,2.8)}}
       break;
     case'warden':wardThink(e,dt,C);break;
     default:cityThink(e,dt,C);
@@ -4326,8 +4326,8 @@ const AREAS=[
   sky:['#1d1740','#6a4a86','#f0a58f'],ground:['#4a4654','#17151d'],road:1,
   plats:[{k:'sedan',x:470,y:310,w:250,top:.1},{k:'barrier',x:880,y:258,w:170,top:.12},{k:'sedan',x:1350,y:310,w:250,top:.1}],
   waves:[['car','beetle','smile'],['car','smiler','bust'],['car','wasp','smiler','disco']],
-  props:[['saturn',640,100,120,.07,.95],['moon',130,90,70,.1,.8],['highway',300,150,70,.3,.9,'float'],['skydoor',760,260,150,.3,.9,'float'],['oneway',200,300,130,.55,1],['roadmirror',610,255,170,.6,1],['speed',860,300,66,.7,1],['curve',1090,250,110,.5,1,'float'],
-   ['vending',140,320,100,.82,1],['tlight',400,230,48,.65,1],['stop',720,325,74,.82,1],['yield',1000,170,84,.45,.9,'float'],['noentry',1190,320,66,.85,1],['railx',1430,280,110,.75,1],['warning',560,130,60,.4,.9,'float'],['rcone',1010,366,52,.92,1],['taxi',1620,374,100,.9,1],['lost',330,372,70,.9,1],['chair',1260,356,76,.88,1],['nothere',1530,190,120,.55,1,'float']],
+  props:[['saturn',640,100,120,.07,.95],['moon',130,90,70,.1,.8],['highway',300,150,70,.3,.9,'float'],['skydoor',760,260,150,.3,.9,'float'],['oneway',200,300,130,.55,1],['roadmirror',610,280,170,.6,1],['speed',860,300,66,.7,1],['curve',1090,250,110,.5,1,'float'],
+   ['vending',140,320,100,.82,1],['tlight',400,230,48,.65,1],['stop',720,325,74,.82,1],['yield',1000,170,84,.45,.9,'float'],['noentry',1190,320,46,.85,1],['railx',1430,280,110,.75,1],['warning',560,130,60,.4,.9,'float'],['rcone',1010,366,52,.92,1],['taxi',1620,374,100,.9,1],['lost',330,372,70,.9,1],['chair',1260,356,76,.88,1],['nothere',1530,190,120,.55,1,'float']],
   front:[['rcone',150,452,64],['soccer',900,455,50],['rcone',1700,458,70]]},
  {name:'HALLWAY B (THERE IS NO A)',sub:'the lights are humming your name',song:'hall',w:1600,inside:1,
   sky:['#17101f','#3a2b3f','#6b5560'],ground:['#d8d2c8','#8b8590'],checker:1,
@@ -4506,7 +4506,7 @@ const POOL_AREAS=[
   sky:['#8fc7ee','#d9e9fb','#ffe6ee'],ground:['#fdf7f2','#c9d7e8'],tiles:'#7fa6d866',sun:[.62,55],
   plats:[{k:'plate',x:420,y:296,w:180,top:.36},{k:'teacup',x:760,y:228,w:160,top:.1},{k:'plate',x:1120,y:290,w:200,top:.36},{k:'teacup',x:1420,y:224,w:150,top:.1}],
   waves:[['teapot','ladybird'],['teapot','maiden','dragonfly'],['gamer','teapot','teapot'],['maiden','ladybird','teapot','nimbus']],
-  props:[['pcloud',300,80,180,.14,.95,'drift'],['rainbow2',860,170,430,.1,.6],g_('arch2',200,190,.4,384),g_('gazebo',780,210,.45,372),['teacup',520,140,96,.35,.95,'float'],['teapot',1080,110,110,.3,.95,'float'],['plate',330,170,90,.5,.9,'float'],g_('potB',120,80,.85),g_('lmirror',620,96,.72),g_('maidenS',1000,92,.78),g_('teacup',1230,150,.88),g_('jar',420,52,.9),g_('pcat',900,100,.92),g_('angelS',1450,150,.68),g_('potA',1600,90,.85),['butterfly',700,150,50,.8,1,'flap'],g_('potC',1360,80,.9),['bubble',1260,130,50,.5,.8,'float']],
+  props:[['pcloud',300,80,180,.14,.95,'drift'],['rainbow2',860,170,430,.1,.6],g_('arch2',200,190,.4,384),g_('gazebo',780,210,.45,372),['teacup',520,140,96,.35,.95,'float'],['teapot',1080,110,121,.3,.95,'float'],['plate',330,170,90,.5,.9,'float'],g_('potB',120,80,.85),g_('lmirror',620,96,.72),g_('maidenS',1000,92,.78),g_('teacup',1230,150,.88),g_('jar',420,52,.9),g_('pcat',900,100,.92),g_('angelS',1450,150,.68),g_('potA',1600,90,.85),['butterfly',700,150,50,.8,1,'flap'],g_('potC',1360,80,.9),['bubble',1260,130,50,.5,.8,'float']],
   front:[['teacup',160,452,120],['plate',980,462,150],['hydra',1660,448,96]]},
  {name:'THE SUMMER YOU CAN\'T FIND',sub:'someone left a game running',song:'porcelain',w:1800,
   sky:['#6fb0ec','#ffd9b8','#fff0c9'],ground:['#b9d987','#4d7a45'],sun:[.75,90],
@@ -4516,7 +4516,7 @@ const POOL_AREAS=[
   front:[['wisteria',120,40,250],['sunflower',900,454,70],['hydra',1700,452,100],['wisteria',1500,30,220]]},
  {name:'THE DIVING BOARD AT GOLDEN HOUR',sub:'it\'s nearly time to go home',song:'pool',w:1700,
   sky:['#5b6fc4','#f3a6b8','#ffd89a'],ground:['#ffe3c4','#4a8fae'],tiles:'#ffffff66',pool:'#4aa9c9',sun:[.5,250],
-  plats:[{k:'pring',x:380,y:300,w:124,top:.2},{k:'pcloud',x:660,y:214,w:170,top:.35},{k:'cubeI',x:960,y:296,w:130,top:.12},{k:'pring',x:1330,y:240,w:134,top:.2}],
+  plats:[{k:'pring',x:380,y:300,w:124,top:.2},{k:'pcloud',x:660,y:214,w:170,top:.35},{k:'cubeI',x:960,y:296,w:124,top:.14},{k:'pring',x:1330,y:240,w:134,top:.2}],
   waves:[['nimbus','dragonfly','splasher','ladybird'],['gamer','maiden','teapot'],['maiden','gamer','gamer','dragonfly'],['splasher','maiden','teapot','ladybird','nimbus']],
   props:[['cloudP',260,90,230,.12,.9,'drift'],['cloudD',900,150,190,.16,.7,'drift'],g_('wslide',330,500,.22,368,.9),g_('wslide2',920,380,.3,372,.95),g_('lhouse',720,90,.16,340,.9),['hotair',1100,100,90,.2,.9,'float'],g_('lifeg',200,170,.7),g_('ladder',640,130,.75,394),['flamingo',1010,374,120,.9,1,'float'],g_('davidB',1240,140,.65),g_('parasol',1430,160,.85),['beachball',480,140,60,.55,.95,'float'],['bubble',800,120,70,.5,.8,'float'],['bubble',1360,150,44,.7,.8,'float'],g_('lmirror',1600,100,.8)],
   front:[['pring',300,460,130],['beachball',1240,452,60],['flamingo',1660,450,110]]},
@@ -7481,7 +7481,7 @@ const MAZE_LV={
     need:12,exit:[0,6450],key:null,
     names:['UNDER THE TABLE','TEATIME, FOREVER','THE CUP TOWER'],tints:[null,'#ffd36b','#7fd4ff'],
     back:'rgba(120,70,130,.2)',glass:['winArch','winBlind'],
-    marks:[tg('teapot',750,170),tg('plate',1850,200),tg('teacup',2300,150),tg('jar',2850,80),tg('fountain',3750,230),tg('teacup',4450,230),tg('gazebo',5000,280),tg('ghorse',5850,170),tg('gclock',6200,90)]}
+    marks:[tg('teapot',750,188),tg('plate',1850,200),tg('teacup',2300,150),tg('jar',2850,80),tg('fountain',3750,230),tg('teacup',4450,230),tg('gazebo',5000,280),tg('ghorse',5850,170),tg('gclock',6200,90)]}
 };
 /* the three hiding places in each. they look like any other wall in the maze. behind each one is a pitch black
    pocket running from x (the fake wall) to end (the edge of the map, or a real wall), with the door in it at dx.
