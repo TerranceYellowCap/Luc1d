@@ -1419,7 +1419,7 @@ function doDash(){
     P.ground=false;P.vx=0;P.vy=-150;P.jumps=1;P.airDash=1;P.airUsed={};P.state='free';P.move=null;P.last=null;P.inv=.45;P.chargeMult=1;
     t.chaseT=0;t.vx=dir*40;t.vy=-300;t.stun=1.15;t.juggle=Math.max(0,t.juggle-4);t.wall=0;
     for(let j=0;j<9;j++)fx({k:'line',x:ox,y:oy+R(-40,40),x2:P.x,y2:P.y-55+R(-30,30),w:R(2,9),col:PAL[j%5],life:.25});
-    stars(P.x,P.y-60,14);word(P.x,P.y-150,'CHASE!','#9ff6ff',38);sfx('chase');slowmo=.35;flash=.22;flashCol='#9ff6ff';bonus('CHASE',500,16,.2);trialEvent('chase');return;
+    stars(P.x,P.y-60,14);word(P.x,P.y-150,'CHASE!','#9ff6ff',38);sfx('chase');slowmo=.35;flash=.22;flashCol='#9ff6ff';bonus('CHASE',500,11,.8);trialEvent('chase');return;
   }
   if(P.dashCd>0||(!P.ground&&P.airDash<=0))return;
   const dx=(isDown('right')?1:0)-(isDown('left')?1:0);const d=dx||P.face;
@@ -2649,7 +2649,7 @@ const MULT=[1,1,1.5,2,2.5,3,4,5];
 const PAUSE_MOVES=['p1','q1','s1','ap1','ax3'];
 const MOTION_MOVES=['rewind','hands','sure','moon','shroom','pillar','bite','call','pillow','pfight'];
 const ST={score:0,combo:0,used:new Set(),feed:[],cool:{},grace:0,pop:0,top:0,air:0,banked:null,hitT:-9,hitE:null,t0:null,air0:null,held:0,sky:0,marks:{}};
-function styleReset(all){Object.assign(ST,{combo:0,used:new Set(),feed:[],cool:{},grace:0,pop:0,top:0,air:0,banked:null,hitE:null,t0:null,air0:null,held:0,sky:0,marks:{}});if(all)ST.score=0;G.style=0;G.rank=0;G.combo=0;G.comboT=0;G.recent=[]}
+function styleReset(all){Object.assign(ST,{combo:0,used:new Set(),feed:[],cool:{},grace:0,pop:0,top:0,air:0,banked:null,hitE:null,t0:null,air0:null,held:0,sky:0,marks:{}});if(all)ST.score=0;G.style=0;G.rank=0;G.combo=0;G.comboT=0;G.recent=[];G.lastUse={}}
 /* a named bonus: points toward score, a push on the meter, a line in the feed */
 function bonus(name,pts,push=0,cool=1){
   if(G.time<(ST.cool[name]||0))return;ST.cool[name]=G.time+cool;
@@ -2659,16 +2659,16 @@ function bonus(name,pts,push=0,cool=1){
 function styleHit(e,h,wasAir){
   const id=h.id,rep=G.recent.filter(r=>r===id).length;
   ST.combo+=Math.round(h.dmg*10);ST.grace=.7;
-  if(!ST.used.has(id)){ST.used.add(id);if(ST.used.size>1){bonus('FRESH MOVE',100,5,.25);}}
+  if(!ST.used.has(id)){ST.used.add(id);if(ST.used.size>1){bonus('FRESH MOVE',100,2,.25);}}
   else if(rep>=3)bonus('STALE... mix it up',0,0,3);
-  if(!wasAir&&e.air)bonus('LAUNCH',150,5);
-  if(PAUSE_MOVES.includes(id))bonus('PAUSE COMBO',200,9,1.5);
-  if(MOTION_MOVES.includes(id))bonus('MOVE-ORDER',300,12,1.5);
-  if(!P.ground){if(++ST.air%6===0)bonus('AIR TIME',250,10,0)}else ST.air=0;
-  if(ST.hitE&&ST.hitE!==e&&G.time-ST.hitT<.05)bonus('CROWD CONTROL',200,10,.8);
+  if(!wasAir&&e.air)bonus('LAUNCH',150,3,1.2);
+  if(PAUSE_MOVES.includes(id))bonus('PAUSE COMBO',200,6,1.5);
+  if(MOTION_MOVES.includes(id))bonus('MOVE-ORDER',300,8,1.8);
+  if(!P.ground){if(++ST.air%8===0)bonus('AIR TIME',250,4,0)}else ST.air=0;
+  if(ST.hitE&&ST.hitE!==e&&G.time-ST.hitT<.05)bonus('CROWD CONTROL',200,3,1.5);
   ST.hitE=e;ST.hitT=G.time;
   comboRecords();
-  const n=G.combo;if(n===10||n===20||n===30||n===50||n===75||n===100)bonus(n+' HIT CHAIN',n*30,12,0);
+  const n=G.combo;if(n===10||n===20||n===30||n===50||n===75||n===100)bonus(n+' HIT CHAIN',n*30,8,0);
 }
 /* ---- combo records: how long you kept it alive, how long you stayed up there, how much you showed off ---- */
 const HELD_MARKS=[8,15,25,40,60],SKY_MARKS=[1.5,2.5,3.5,5,7],VARIETY_MARKS=[6,10,14,18];
@@ -2680,9 +2680,9 @@ function reach(key,value,marks,pay){
 function comboRecords(){
   if(ST.t0===null)ST.t0=G.time;ST.held=G.time-ST.t0;
   if(!P.ground){if(ST.air0===null)ST.air0=G.time;ST.sky=Math.max(ST.sky,G.time-ST.air0)}else ST.air0=null;
-  reach('held',ST.held,HELD_MARKS,s=>bonus('HELD '+s+'s',s*40,14,0));
-  reach('sky',ST.air0===null?0:G.time-ST.air0,SKY_MARKS,s=>bonus('SKY HIGH '+s+'s',s*150,14,0));
-  reach('var',ST.used.size,VARIETY_MARKS,n=>bonus(n+' DIFFERENT MOVES',n*50,10,0));
+  reach('held',ST.held,HELD_MARKS,s=>bonus('HELD '+s+'s',s*40,9,0));
+  reach('sky',ST.air0===null?0:G.time-ST.air0,SKY_MARKS,s=>bonus('SKY HIGH '+s+'s',s*150,9,0));
+  reach('var',ST.used.size,VARIETY_MARKS,n=>bonus(n+' DIFFERENT MOVES',n*50,8,0));
   if(G.training)return;
   MS.held=Math.max(MS.held,ST.held);MS.sky=Math.max(MS.sky,ST.sky);MS.variety=Math.max(MS.variety,ST.used.size);
 }
@@ -2694,7 +2694,7 @@ function bankCombo(dropped){
     ST.score+=total;ST.banked={t:0,total,hits:G.combo,rank:ST.top,dropped,held:ST.held,sky:ST.sky,k};
     if(!dropped&&ST.top>=3)sfx('rank',ST.top*2);
   }
-  ST.combo=0;ST.used.clear();ST.top=0;ST.air=0;G.recent=[];Object.assign(ST,{t0:null,air0:null,held:0,sky:0,marks:{}});
+  ST.combo=0;ST.used.clear();ST.top=0;ST.air=0;G.recent=[];G.lastUse={};Object.assign(ST,{t0:null,air0:null,held:0,sky:0,marks:{}});
 }
 function styleHurt(){bankCombo(true);G.style*=.35;G.combo=0;G.comboT=0;ST.grace=0}
 function styleUpdate(dt){
@@ -2702,7 +2702,7 @@ function styleUpdate(dt){
   if(P.ground)ST.air0=null;
   ST.grace-=dt;ST.pop=Math.max(0,ST.pop-dt);
   /* the bar holds while you're landing hits, then drains; it drains faster once the combo is over */
-  if(ST.grace<=0)G.style=Math.max(0,G.style-dt*(G.combo?8+G.style*.055:24+G.style*.12));
+  if(ST.grace<=0)G.style=Math.max(0,G.style-dt*(G.combo?12+G.style*.075:26+G.style*.12));
   const rk=rankOf(G.style);
   if(rk>G.rank){ST.pop=.35;if(rk>2)sfx('rank',rk*2);if(rk===7){flash=Math.max(flash,.25);flashCol='#ff7ad9';stars(P.x,P.y-90,18)}}
   G.rank=rk;if(G.combo)ST.top=Math.max(ST.top,rk);G.peak=Math.max(G.peak,rk);
@@ -3005,11 +3005,11 @@ function roomDraw(dt){
 
 /* ===================== mission ===================== */
 /* ---------- MISSIONS: stats, dodges, grades, and the wake-up ending ---------- */
-const MISSIONS=[{id:'m1',name:'Mission 01 · Fall Asleep',par:{style:230000,time:300,slow:690,evades:12,quick:8,held:20,sky:3.5,chain:35,variety:12}},
-  {id:'m2',name:'Mission 02 · Nostalgia Pool',par:{style:255000,time:340,slow:720,evades:14,quick:9,held:24,sky:4,chain:40,variety:14}},
-  {id:'m3',name:'Mission 03 · c_i_t_y.exe',par:{style:290000,time:390,slow:810,evades:20,quick:12,held:28,sky:4.5,chain:45,variety:16}},
-  {id:'m4',name:'Mission 04 · maze_of_wonders',par:{style:300000,time:400,slow:820,evades:20,quick:12,held:28,sky:4.5,chain:45,variety:16}},
-  {id:'m5',name:'Mission 05 · maj3sty_motel',motel:1,par:{style:400000,time:760,slow:1500,evades:30,quick:16,held:30,sky:4.5,chain:45,variety:18}}];
+const MISSIONS=[{id:'m1',name:'Mission 01 · Fall Asleep',par:{style:161000,time:300,slow:690,evades:12,quick:8,held:20,sky:3.5,chain:35,variety:12}},
+  {id:'m2',name:'Mission 02 · Nostalgia Pool',par:{style:178000,time:340,slow:720,evades:14,quick:9,held:24,sky:4,chain:40,variety:14}},
+  {id:'m3',name:'Mission 03 · c_i_t_y.exe',par:{style:203000,time:390,slow:810,evades:20,quick:12,held:28,sky:4.5,chain:45,variety:16}},
+  {id:'m4',name:'Mission 04 · maze_of_wonders',par:{style:210000,time:400,slow:820,evades:20,quick:12,held:28,sky:4.5,chain:45,variety:16}},
+  {id:'m5',name:'Mission 05 · maj3sty_motel',motel:1,par:{style:280000,time:760,slow:1500,evades:30,quick:16,held:30,sky:4.5,chain:45,variety:18}}];
 const msFresh=id=>({id,hits:0,evades:0,quick:0,held:0,sky:0,variety:0,taken:0,areaMark:0,clean:false,said:{},pop:null});
 let MS=msFresh(0);
 function missionReset(){MS=msFresh(G.level)}
@@ -3017,7 +3017,7 @@ function missionReset(){MS=msFresh(G.level)}
 /* ---- dodges. one "threat" object per attack, so each attack counts once ---- */
 const QUICK_WINDOW=.09; /* dashed this late = only just */
 function dodged(quick){
-  if(quick){MS.quick++;bonus('QUICKTIME',400,18,.15);word(P.x,P.y-165,'QUICKTIME!','#8dffb0',30);slowmo=Math.max(slowmo,.2);sfx('reflect',1.5)}
+  if(quick){MS.quick++;bonus('QUICKTIME',400,12,.6);word(P.x,P.y-165,'QUICKTIME!','#8dffb0',30);slowmo=Math.max(slowmo,.2);sfx('reflect',1.5)}
   else{MS.evades++;bonus('EVASION',200,10,.15)}
 }
 function threat(a,touching,near,dmg,fromX){
@@ -3073,8 +3073,9 @@ function startEnding(preview){
   const res=grade(m,s);res.s=s;res.name=m.name;res.preview=!!preview;
   /* finished it: from now on play.exe starts at the next one */
   res.next=!preview&&MS.id<MISSIONS.length-1?MS.id+1:null;
+  if(G.baked){res.next=null;res.baked=true}
   if(res.next!==null)setLastLevel(res.next);
-  if(!preview){let b=null;try{b=JSON.parse(localStorage.getItem('lh-'+m.id)||'null')}catch(_){}
+  if(!preview&&!G.baked){let b=null;try{b=JSON.parse(localStorage.getItem('lh-'+m.id)||'null')}catch(_){}
     res.fresh=!b||res.total>b.total;res.best=res.fresh?res.total:b.total;
     /* an L, once earned, stays on that level */
     const isL=res.rank[1]==='L',hadL=!!(b&&b.L);
@@ -7690,7 +7691,7 @@ const TRAIL_AREAS=[
   props:[],front:[['trGrassB',130,470,150],['trLog',760,474,200],['trGrassC',1420,470,140]]}
 ];
 LEVELS.push({areas:TRAIL_AREAS});
-MISSIONS.push({id:'m6',name:'Mission 06 · trail.dll',par:{style:520000,time:880,slow:1750,evades:34,quick:18,held:30,sky:4.5,chain:45,variety:18}});
+MISSIONS.push({id:'m6',name:'Mission 06 · trail.dll',par:{style:364000,time:880,slow:1750,evades:34,quick:18,held:30,sky:4.5,chain:45,variety:18}});
 
 /* ---------- painting a forest with no way out of it ---------- */
 function rng(seed){let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647}
@@ -7922,13 +7923,6 @@ function drawFallsDoor(w){
   if(done)doorLabel(w.dx,w.y-166,'remembered','#cfd4ff');
   else if(near)doorLabel(w.dx,w.y-168,'^ to step behind the water','#fff',1);
 }
-const _trSecret=drawSecret;drawSecret=function(w){if(w.falls){drawFallsDoor(w);return}_trSecret(w)};
-const _trLong=longArea;longArea=function(l,i){
-  const B=_trLong(l,i),falls=(FG_WALLS[l+'-'+i]||[]).filter(f=>f.falls);
-  if(!falls.length)return B;
-  const walls=falls.map(f=>{const x=Math.round(B.spots?(B.spots[0]+B.spots[1])/2+60:B.w*.4);return{...f,x,dx:x,y:402,w:34,h:200,hp:0,flash:0,broken:true,at:-99}});
-  const out={...B,walls,plats:B.plats.filter(p=>walls.every(f=>Math.abs(p.x-f.x)>250))};delete out.near;return out;
-};
 
 
 /* ===================== echo ===================== */
@@ -8478,7 +8472,7 @@ function wantsDoor(x,y){
   if(!(Math.abs(P.x-x)<46&&Math.abs(P.y-y)<10&&P.ground)||!upTapped()||P.state!=='free')return false;
   IN.upTap=-9;return true;
 }
-const exitAt=()=>{const A=G.area;if(A.forgot||A.attic||!A.total||G.areaI>=LEVELS[G.level].areas.length-1)return null;return A.exit||{x:A.w-90,y:402}};
+let exitAt=()=>{const A=G.area;if(A.forgot||A.attic||!A.total||G.areaI>=LEVELS[G.level].areas.length-1)return null;return A.exit||{x:A.w-90,y:402}};
 /* is there a door right here? so the keyboard's up key doesn't also make you jump */
 function doorUnder(){
   if(!P.ground||G.endless||G.training||G.mode!=='play')return false;const A=G.area,at=(x,y)=>Math.abs(P.x-x)<46&&Math.abs(P.y-y)<10;
@@ -9025,7 +9019,7 @@ const NOTE_SAVE=new Set((()=>{try{return JSON.parse(localStorage.getItem('lh-not
 function keepNote(id){NOTE_SAVE.add(id);try{localStorage.setItem('lh-notes',JSON.stringify([...NOTE_SAVE]))}catch(_){}}
 const paperHTML=n=>n.text.map(p=>`<p>${p}</p>`).join('');
 /* the page still lying out in this room, if there is one */
-const noteHere=()=>G.training||G.endless||G.area.attic?null:NOTES.find(n=>n.level===G.level&&n.area===G.areaI&&!NOTE_SAVE.has(n.id));
+let noteHere=()=>G.training||G.endless||G.area.attic?null:NOTES.find(n=>n.level===G.level&&n.area===G.areaI&&!NOTE_SAVE.has(n.id));
 const NR={at:0};
 function noteUpdate(){
   const n=noteHere();if(!n||P.state==='dead'||G.won||G.mode!=='play')return;
@@ -10083,7 +10077,6 @@ const _ptPlayer=updatePlayer;updatePlayer=function(dt){
   for(const d of [...DOGS]){if(d.area!==G.area||P.state==='dead'){DOGS.splice(DOGS.indexOf(d),1);continue}dogStep(d,dt);if(d.done)DOGS.splice(DOGS.indexOf(d),1)}
 };
 const _ptPillow=pillowHit;pillowHit=function(e){e.pillowed=G.time;_ptPillow(e)};
-const _ptStartGame=startGame;startGame=function(...a){DOGS.length=0;P.tag=null;P.tagFoes=null;return _ptStartGame(...a)};
 /* ^ S: only straight out of Pillow Fight */
 const ptAfter=(id,gap)=>P.state==='attack'&&P.move===id||P.state==='free'&&P.last&&P.last.id===id&&G.time-P.last.at<gap;
 const _ptSpecial=specialMotion;specialMotion=function(chain){
@@ -10346,8 +10339,6 @@ function drawRoadCone(){
 
 /* ===== hooking them in ===== */
 function ultReset(){STAMP.on=null;RAIN.on=null;P.road=null}
-const _ultStartGame=startGame;startGame=function(...a){ultReset();const r=_ultStartGame(...a);ultGuide();return r};
-const _ultLoad=loadArea;loadArea=function(...a){ultReset();return _ultLoad(...a)};
 const _ultStart=startMove;startMove=function(id){
   if(id==='weather'&&!wxTargets().length){word(P.x,P.y-150,'NOBODY TO RAIN ON','#bcd8ff',20);sfx('error');P.buf=null;return}
   const r=_ultStart(id);
@@ -10434,11 +10425,15 @@ ultGuide();
 /* ===================== main ===================== */
 /* ---------- GAME ---------- */
 const G={mode:'title',time:0,areaI:0,area:AREAS[0],enemies:[],shots:[],drops:[],hazards:[],echoes:[],level:0,debris:[],pickups:[],summons:[],bandCd:0,trial:null,wave:0,waveT:1,cam:0,combo:0,comboT:0,best:0,style:0,rank:0,recent:[],kills:0,training:false,deadT:0,won:false,cleared:false,banner:0,moonT:0,run:0,deaths:0,peak:0,touchRecent:-9999};
-const RANKS=[[0,'',''],[18,'D','drowsy'],[50,'C','cozy?'],[95,'B','blurry'],[150,'A','awake-ish'],[220,'S','surreal'],[300,'SS','lost in it'],[400,'SSS','DON\'T WAKE UP']];
+const RANKS=[[0,'',''],[18,'D','drowsy'],[50,'C','cozy?'],[95,'B','blurry'],[150,'A','awake-ish'],[235,'S','surreal'],[325,'SS','lost in it'],[435,'SSS','DON\'T WAKE UP']];
+const STYLE_GAIN=.5;   /* every hit's push on the meter is scaled by this */
 function style(n,id){
-  const rep=G.recent.filter(r=>r===id).length;
-  G.style=Math.min(470,G.style+n*Math.max(.12,1-rep*.14));
-  if(G.recent[G.recent.length-1]!==id){G.recent.push(id);if(G.recent.length>9)G.recent.shift()}
+  const rep=G.recent.filter(r=>r===id).length,now=G.time;if(!G.lastUse)G.lastUse={};
+  const same=now-(G.lastUse[id]||-9)<.12;   /* more targets on the same swing pay a lot less */
+  G.style=Math.min(470,G.style+Math.min(n,11)*STYLE_GAIN*(same?.35:1)*Math.max(.1,1-rep*.17));
+  /* a new USE of a move: a different move, or the same one again after a gap (so spamming one button goes stale too) */
+  if(G.recent[G.recent.length-1]!==id||now-(G.lastUse[id]||-9)>.4){G.recent.push(id);if(G.recent.length>10)G.recent.shift()}
+  G.lastUse[id]=now;
 }
 const $=id=>document.getElementById(id);
 /* start the whole level over. two taps, so a stray thumb can't wipe a good run */
@@ -10754,4 +10749,234 @@ if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touchdev'
 addEventListener('touchstart',()=>document.body.classList.add('touchdev'),{passive:true,once:true});
 setupTouch();setupDesktop();setupControls();setupMixer();setupOptions();setupDeskPlus();setupCmd();scareSetup();CTL.ready=true;loadArea(0);
 {let v=null;try{v=localStorage.getItem('lh-gfx')}catch(_){}setGraphics(v?v==='smooth':matchMedia('(pointer:coarse)').matches)}G.banner=0;show('title');requestAnimationFrame(frame);
+
+
+/* ===================== cmdlore ===================== */
+/* ---------- batch 11: the lore terminal ----------
+   get (Identification Morrison.X) lucid   ·   ndr.stp = true/false   ·   bake-zone.<value>   ·   cmdprompt.acc ...
+   values:  0 inanimate  0.5 platforms  1 has a script  3 enemies  3.5 their attacks  4 bosses  */
+const VALS=[[0,'inanimate things'],[.5,'platforms'],[1,'anything with a script'],[3,'enemies'],[3.5,'their attacks'],[4,'bosses']];
+const VAL_COL={0:'#cfd4ff',.5:'#8fd0ff',1:'#9ff6ff',3:'#ff9ad0',3.5:'#ff7a7a',4:'#ffe56b'};
+const NDR={on:false},BAKE=new Set();
+const ACC={dkt:true,gme:false,key:''};
+{const s=lsGet('lh-cmdacc',{});if(s&&typeof s==='object'){ACC.dkt=s.dkt!==false;ACC.gme=s.gme===true;ACC.key=typeof s.key==='string'&&s.key.length===1?s.key:''}if(ACC.gme&&!ACC.key)ACC.gme=false}
+const accSave=()=>lsSet('lh-cmdacc',ACC);
+const inDream=()=>!!CMD.game;
+/* keys that already do something in a dream can't be the code */
+const KEY_TAKEN=new Set(['a','d','w','s','j','k','z','x','l','i','c','p',' ']);
+function cmdErr(t){cmdPrint(t,'err')}
+function cmdGlitch(){const w=$('cmdwin');w.classList.remove('cmdglitch');void w.offsetWidth;w.classList.add('cmdglitch');sfx('error')}
+
+/* ---- get (Identification Morrison.Name) lucid ---- */
+cmdAdd('get','',a=>{
+  const m=/^\(?\s*identification\s+morrison\.([^)\s]+)\s*\)?\s*lucid$/i.exec(a.trim());
+  if(!m){cmdPrint('usage:  get (Identification Morrison.Name) lucid');return}
+  const n=m[1].toLowerCase();cmdPrint('contacting IDM...');
+  if(n==='alice')setTimeout(()=>{cmdErr('IDM unavailable.');cmdGlitch()},900);
+  else if(n==='terrance')setTimeout(()=>{cmdErr('Error Code: 104 (Cannot gather information on SELF.)');cmdGlitch()},900);
+  else if(n==='name')setTimeout(()=>cmdPrint('"Name" is a placeholder. Put a name in.'),500);
+  else setTimeout(()=>{cmdErr('Error Code: 404 (No identification on file for Morrison.'+m[1]+'.)');sfx('error')},800);
+},{hidden:true});
+
+/* ---- ndr.stp = true/false ---- */
+function ndrSet(on){
+  NDR.on=on;document.body.classList.toggle('ndr',on);
+  if(G.mode==='cmd'||G.mode==='pause'||G.mode==='play')render();
+}
+cmdAdd('ndr.stp','',a=>{
+  const v=a.replace(/^=\s*/,'').trim().toLowerCase();
+  if(!v){cmdPrint('Ndr.stp = '+(NDR.on?'TRUE':'FALSE'));return}
+  if(!/^(true|false|1|0|on|off)$/.test(v)){cmdPrint('Ndr.stp takes True or False.');return}
+  const on=/^(true|1|on)$/.test(v);ndrSet(on);
+  cmdPrint('Ndr.stp = '+(on?'TRUE':'FALSE'));
+  if(on){cmdPrint('every value is on screen now:');for(const[n,w]of VALS)cmdPrint('  '+String(n).padEnd(4)+w)}
+},{hidden:true});
+
+/* ---- bake-zone.(value) ---- */
+cmdAdd('bake-zone','',a=>{
+  if(!inDream()){cmdErr('bake-zone has nothing to bake out here. it only exists inside a dream.');return}
+  const t=a.trim();
+  if(!t){cmdPrint(BAKE.size?'baked: '+[...BAKE].sort((x,y)=>x-y).join(', '):'nothing is baked.');return}
+  const v=parseFloat(t.replace(/[()]/g,''));
+  if(!VALS.some(x=>x[0]===v)){cmdErr('No such value in this zone.  ('+VALS.map(x=>x[0]).join(', ')+')');return}
+  const name=VALS.find(x=>x[0]===v)[1];
+  if(BAKE.has(v)){BAKE.delete(v);cmdPrint('bake-zone.'+v+' restored: '+name+'.')}
+  else{
+    BAKE.add(v);cmdPrint('bake-zone.'+v+' baked out: '+name+'.');
+    if(v===1)cmdPrint('(SELF has a value of 1 too. SELF stays.)');
+    if(!G.training&&!G.baked){G.baked=true;cmdPrint('this run will not be recorded.')}
+  }
+  bakeUI();render();
+},{hidden:true});
+const bakeUI=()=>document.body.classList.toggle('bake1',BAKE.has(1));
+
+/* ---- cmdprompt.acc dkt = true ; gme = true ; keycode = 'k' (Jor) lucid ---- */
+cmdAdd('cmdprompt.acc','who can open this prompt:  cmdprompt.acc dkt = true ; gme = true ; keycode = \'k\' (Jor) lucid',a=>{
+  if(!a.trim()){cmdPrint('cmdprompt.acc');cmdPrint('  dkt (desktop)  = '+ACC.dkt);cmdPrint('  gme (in game)  = '+ACC.gme);cmdPrint('  keycode        = '+(ACC.key?"'"+ACC.key+"'":'none'));return}
+  const m=/^(.*?)\s*\(\s*jor\s*\)\s*lucid\s*$/i.exec(a.trim());
+  if(!m){cmdErr('Unsigned. End the line with  (Jor) lucid');return}
+  const next={dkt:ACC.dkt,gme:ACC.gme,key:ACC.key};
+  for(const part of m[1].split(';').map(s=>s.trim()).filter(Boolean)){
+    const kv=/^(dkt|gme|keycode)\s*=\s*(.+)$/i.exec(part);
+    if(!kv){cmdErr('Cannot read: '+part);return}
+    const k=kv[1].toLowerCase(),raw=kv[2].trim().replace(/^['"]|['"]$/g,'');
+    if(k==='keycode'){
+      if(raw.length!==1){cmdErr('keycode is one key, like  \'u\'');return}
+      if(KEY_TAKEN.has(raw.toLowerCase())){cmdErr("'"+raw+"' already does something in a dream. Pick another.");return}
+      next.key=raw.toLowerCase();
+    }else{
+      if(!/^(true|false)$/i.test(raw)){cmdErr(k+' takes true or false.');return}
+      next[k==='dkt'?'dkt':'gme']=/^true$/i.test(raw);
+    }
+  }
+  if(next.gme&&!next.key){cmdErr('gme needs a keycode.  keycode = \'u\'');return}
+  if(!next.dkt&&!next.gme){cmdErr('Refused. That would leave no way to reach this prompt.');return}
+  Object.assign(ACC,next);accSave();gcmdBtn();
+  cmdPrint('saved.  dkt = '+ACC.dkt+' ; gme = '+ACC.gme+(ACC.key?" ; keycode = '"+ACC.key+"'":''));
+  if(ACC.gme)cmdPrint(touchy()?'in a dream: tap the  >_  button by pause.':"in a dream: press '"+ACC.key+"'.");
+  if(!ACC.dkt)cmdPrint('the desktop no longer opens this prompt.');
+});
+
+/* what you can type in a dream */
+const GAME_OK=new Set(['help','cls','echo','ver','time','color','exit','get','ndr.stp','bake-zone','cmdprompt.acc']);
+const _lcRun=cmdRun;
+cmdRun=function(line){
+  /* ">" and the dot/equals forms:  > bake-zone.(3)   > Ndr.stp = True */
+  let norm=line.trim().replace(/^>\s*/,'');
+  norm=norm.replace(/^bake-zone\.\(?\s*([\d.]+)\s*\)?\s*$/i,'bake-zone $1').replace(/^ndr\.stp\s*=\s*(\S+)\s*$/i,'ndr.stp $1');
+  if(inDream()){
+    const w=norm.split(/\s+/)[0].toLowerCase();
+    if(w&&!GAME_OK.has(w)&&CMD.list.has(w)){cmdPrint(cmdPath()+'>'+line.trim(),'echo');cmdErr('Not while dreaming.');sfx('error');return}
+    if(w&&!CMD.list.has(w)&&w!==''){cmdPrint(cmdPath()+'>'+line.trim(),'echo');cmdPrint(`'${w}' is not recognized as a command, program or dream.`);sfx('error');return}
+  }
+  return _lcRun(norm===line.trim()?line:norm);
+};
+/* help in a dream only lists what works */
+{const h=CMD.list.get('help');const old=h.run;h.run=(a,r)=>{if(!inDream())return old(a,r);const seen=new Set();for(const c of CMD.list.values())if(!c.hidden&&!seen.has(c)&&GAME_OK.has(c.name)){seen.add(c);cmdPrint(c.name.padEnd(11)+c.help)}}}
+
+/* ---- the desktop door ---- */
+const _lcOpenCmd=openCmd;openCmd=function(){
+  if(!ACC.dkt){auInit();sfx('error');$('dstat').textContent='cmd.exe: access denied (cmdprompt.acc)';return}
+  return _lcOpenCmd();
+};
+
+/* ---- the in-game door ---- */
+let gcmdHome=null,gcmdChips=null;
+function gcmdBtn(){const b=document.getElementById('gcmdbtn');if(b)b.hidden=!(ACC.gme&&G.mode==='play'&&touchy())}
+function openGameCmd(){
+  if(!ACC.gme||G.mode!=='play'||P.state==='dead')return;
+  auInit();CMD.game=true;G.mode='cmd';IN.held={};
+  const w=$('cmdwin');gcmdHome=w.parentNode;$('gcmd').appendChild(w);
+  show('gcmd');$('gcmdbtn').hidden=true;
+  w.hidden=false;winFront(w);w.querySelector('.bar span').textContent='C:\\ command prompt (dreaming)';
+  gcmdChips=$('cmdchips').innerHTML;$('cmdchips').innerHTML='<button>help</button><button>cls</button><button>exit</button>';
+  CMD.dir='root';cmdPrompt();$('cmdout').textContent='';
+  cmdPrint('LUCID OS [Version 3.07]  (dream session)');cmdPrint('Most of this is locked while you dream. "help" shows what isn\'t.');cmdPrint();
+  if(!touchy())$('cmdin').focus({preventScroll:true});
+}
+function closeGameCmd(){
+  if(!CMD.game)return;
+  $('cmdin').blur();const w=$('cmdwin');w.hidden=true;
+  if(gcmdHome)gcmdHome.appendChild(w);gcmdHome=null;
+  w.querySelector('.bar span').textContent='C:\\ command prompt';if(gcmdChips)$('cmdchips').innerHTML=gcmdChips;gcmdChips=null;
+  $('cmdout').textContent='';CMD.booted=false;CMD.game=false;CMD.dir='root';
+  G.mode='play';IN.held={};show('');gcmdBtn();
+}
+const _lcClose=cmdClose;cmdClose=function(){if(CMD.game){closeGameCmd();return}return _lcClose()};
+{const _hide=cmdHide;cmdHide=function(){if(CMD.game){closeGameCmd();return}return _hide()}}
+const _lcShow=show;show=function(id){const r=_lcShow(id);gcmdBtn();bakeUI();return r};
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!ACC.gme||!ACC.key||G.mode!=='play'||P.state==='dead')return;
+  if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(e.key&&e.key.toLowerCase()===ACC.key){e.preventDefault();openGameCmd()}
+});
+function setupGameCmd(){
+  const d=document.createElement('div');d.id='gcmd';d.className='screen';d.hidden=true;document.body.appendChild(d);
+  const b=document.createElement('button');b.id='gcmdbtn';b.hidden=true;b.textContent='>_';b.setAttribute('aria-label','Command prompt');b.onclick=()=>{auInit();sfx('mup');openGameCmd()};document.body.appendChild(b);
+  gcmdBtn();
+}
+
+/* ---- baking things out of existence ----
+   they're set aside for the length of one frame: nothing updates them, draws them or hits them,
+   and anything new that would have been one of them is never born. unbake and the rest come back as they were. */
+let bakeS=null;
+const foeVal=e=>e.d&&e.d.boss?4:3;
+function bakeApply(){
+  if(bakeS)return false;
+  if(!BAKE.size||!G.area||G.mode==='title'||G.mode==='wake'||G.mode==='woke')return false;
+  const A=G.area,S=bakeS={area:A};
+  if(BAKE.has(0)){S.props=A.props;S.front=A.front;S.debris=G.debris;A.props=[];if(A.front)A.front=[];G.debris=[]}
+  if(BAKE.has(.5)){S.plats=A.plats;S.solids=A.solids;if(A.plats)A.plats=A.plats.map(p=>({...p,w:0,h:0}));if(A.solids)A.solids=A.solids.map(q=>({...q,w:0,h:0}))}
+  if(BAKE.has(1)){S.pick=G.pickups;S.sum=G.summons;G.pickups=[];G.summons=[]}
+  if(BAKE.has(3)||BAKE.has(4)){S.foes=G.enemies.filter(e=>BAKE.has(foeVal(e)));G.enemies=G.enemies.filter(e=>!BAKE.has(foeVal(e)))}
+  if(BAKE.has(3.5)){S.shots=G.shots.filter(s=>!s.friend);G.shots=G.shots.filter(s=>s.friend);S.haz=G.hazards;G.hazards=[];S.drops=G.drops.filter(d=>d.foe);G.drops=G.drops.filter(d=>!d.foe)}
+  return true;
+}
+function bakeRestore(){
+  const S=bakeS;if(!S)return;bakeS=null;const A=S.area;
+  if(S.props){A.props=S.props;if(S.front)A.front=S.front}
+  if(S.plats!==undefined&&S.plats){A.plats=S.plats}
+  if(S.solids!==undefined&&S.solids){A.solids=S.solids}
+  if(G.area!==A)return;   /* the area changed under us: the set-aside things belong to the old one */
+  if(S.props)G.debris=S.debris;
+  if(S.pick){G.pickups=S.pick;G.summons=S.sum}
+  if(S.foes){const mine=G.enemies.filter(e=>BAKE.has(foeVal(e))),keep=G.enemies.filter(e=>!BAKE.has(foeVal(e)));G.enemies=keep.concat(S.foes.filter(e=>!e.dead),mine)}
+  if(S.shots){G.shots=G.shots.filter(s=>s.friend).concat(S.shots);G.hazards=S.haz;G.drops=G.drops.filter(d=>!d.foe).concat(S.drops)}
+}
+{const _step=step;step=function(dt){const m=bakeApply();try{return _step(dt)}finally{if(m)bakeRestore()}}}
+const _lcExit=exitAt;exitAt=()=>BAKE.has(1)?null:_lcExit();
+const _lcNote=noteHere;noteHere=()=>BAKE.has(1)?null:_lcNote();
+for(const n of['drawRedBalloon','drawAtticKey','drawStrokers']){const f=globalThis[n];if(typeof f==='function')globalThis[n]=function(...a){return BAKE.has(1)?undefined:f.apply(this,a)}}
+{const _s=startGame;startGame=function(...a){BAKE.clear();bakeUI();G.baked=false;return _s(...a)}}
+
+/* ---- Ndr.stp: every value, on screen ---- */
+function ndrLabel(v,x,y,col){
+  const s=String(v);X.font='15px "VT323",monospace';const w=X.measureText(s).width+8;
+  X.globalAlpha=.78;X.fillStyle='#07050d';X.fillRect(x-w/2,y-9,w,17);X.globalAlpha=1;
+  X.strokeStyle=col||VAL_COL[v]||'#fff';X.lineWidth=1;X.strokeRect(x-w/2+.5,y-8.5,w-1,16);
+  X.fillStyle=col||VAL_COL[v]||'#fff';X.textAlign='center';X.textBaseline='middle';X.fillText(s,x,y+1);
+}
+function ndrDraw(){
+  if(!NDR.on||G.mode==='title'||G.mode==='wake'||G.mode==='woke'||!G.area)return;
+  const A=G.area,cam=Math.round(G.cam),wide=Math.max(0,(W-A.w)/2),cy=Math.round(G.camY||0);
+  X.save();X.setTransform(GFX.q,0,0,GFX.q,0,0);
+  const wx=x=>x-cam+wide,wy=y=>y+cy,on=(x,y)=>x>-30&&x<W+30&&y>-30&&y<H+30,put=(v,x,y,col)=>{if(on(x,y))ndrLabel(v,x,y,col)};
+  try{
+    put(0,W/2,26);                                                    /* the sky */
+    put(0,W/2,FLOOR+cy+30);                                           /* the ground */
+    for(const p of A.props||[]){const par=p[4]||0,x=p[1]-cam*par,y=p[2]+(G.camY||0)*Math.min(1,par*1.4);put(0,x,y)}
+    for(const f of A.front||[])put(0,f[1]-cam*1.18,f[2]<200?30:f[2]);
+    for(const p of A.plats||[])put(.5,wx(p.x),wy(p.y));
+    for(const q of A.solids||[])put(.5,wx(q.x+q.w/2),wy(q.y));
+    for(const d of G.debris||[])put(0,wx(d.x),wy(d.y));
+    for(const e of G.enemies){const v=e.d&&e.d.boss?4:3;put(v,wx(e.x),wy(e.y-e.h-14))}
+    for(const s of G.shots)put(s.friend?1:3.5,wx(s.x),wy(s.y));
+    for(const d of G.drops)put(d.foe?3.5:1,wx(d.x),wy(d.y));
+    for(const h of G.hazards)put(3.5,wx(h.x),wy(h.y!==undefined?h.y:(h.fl??FLOOR)-14));
+    for(const p of G.pickups)put(1,wx(p.x),wy(p.y-18));
+    for(const s of G.summons)if(Number.isFinite(s.x))put(1,wx(s.x),wy((Number.isFinite(s.y)?s.y:FLOOR)-60));
+    const d=exitAt();if(d&&!G.won)put(1,wx(d.x),wy(d.y-190));
+    const n=noteHere();if(n)put(1,wx(n.x),wy(n.y-48));
+    put(1,wx(P.x),wy(P.y-150));                                       /* SELF */
+  }catch(_){}
+  X.restore();
+}
+{const _r=render;render=function(){const m=bakeApply();try{_r();ndrDraw()}finally{if(m)bakeRestore()}}}
+/* loads after main.js and forgotten.js, so it works as separate script files too */
+{const _trSecret=drawSecret;drawSecret=function(w){if(w.falls){drawFallsDoor(w);return}_trSecret(w)}}
+/* wrappers that older files used to make before main.js existed (script files load in order) */
+{const _trLong=longArea;longArea=function(l,i){
+  const B=_trLong(l,i),falls=(FG_WALLS[l+'-'+i]||[]).filter(f=>f.falls);
+  if(!falls.length)return B;
+  const walls=falls.map(f=>{const x=Math.round(B.spots?(B.spots[0]+B.spots[1])/2+60:B.w*.4);return{...f,x,dx:x,y:402,w:34,h:200,hp:0,flash:0,broken:true,at:-99}});
+  const out={...B,walls,plats:B.plats.filter(p=>walls.every(f=>Math.abs(p.x-f.x)>250))};delete out.near;return out;
+};
+}
+{const _ptStartGame=startGame;startGame=function(...a){DOGS.length=0;P.tag=null;P.tagFoes=null;return _ptStartGame(...a)};
+}
+{const _ultStartGame=startGame;startGame=function(...a){ultReset();const r=_ultStartGame(...a);ultGuide();return r};
+}
+{const _ultLoad=loadArea;loadArea=function(...a){ultReset();return _ultLoad(...a)};
+}
+setupGameCmd();
 

@@ -413,6 +413,14 @@ body.busy,body.busy *{cursor:progress!important}
 .toggles button{display:flex;justify-content:space-between;gap:8px;text-align:left}
 .toggles button b{font-weight:400;min-width:34px;text-align:center;background:#8a8498;color:#fff;padding:0 4px}.toggles button[aria-pressed=true] b{background:#14128a;color:#ffe56b}
 #ultlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:5px}.ultbtn small{display:block}.ultbtn .ultgood{opacity:.75;font-style:italic}.ultbtn:disabled{opacity:.55;cursor:default}
+#cmdout .err{color:#ff7a7a}
+@keyframes cmdg{0%,100%{transform:translate(0,0);filter:none}15%{transform:translate(-5px,1px);filter:hue-rotate(90deg) saturate(3)}35%{transform:translate(6px,-2px)}60%{transform:translate(-3px,2px);filter:hue-rotate(-60deg)}}
+.cmdwin.cmdglitch #cmdscroll{animation:cmdg .45s steps(2)}
+#gcmd{background:#05030acc;z-index:6}
+#gcmdbtn{position:fixed;z-index:4;top:8px;left:50%;margin-left:146px;font:20px "VT323",monospace;background:#0008;color:#9ff6ff;border:2px solid #9ff6ff88;padding:1px 10px}#gcmdbtn[hidden]{display:none}
+body.bake1 #touch,body.bake1 #pausebtn{display:none!important}
+body.ndr #icons .fname::before{content:'1 ';color:#9ff6ff}
+body.ndr #pausebtn::after,body.ndr #gcmdbtn::after,body.ndr #btns>div::after,body.ndr .taskbar button::after,body.ndr .winbtns button::after,body.ndr #cmdchips button::after{content:' 1';font-size:.62em;color:#7fe9ff;vertical-align:super}
 #optpacks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:5px}
 .packbtn{text-align:left;padding:6px 9px}.packbtn span{display:block;font-size:21px}.packbtn small{display:block;font-size:15px;line-height:1.05;color:#4a4458}
 #optswatch{display:block;width:100%;max-width:320px;margin:4px auto 0;border:2px solid #332d40}
