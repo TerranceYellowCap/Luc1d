@@ -1196,7 +1196,7 @@ function bindRender(){
   const box=document.getElementById('kbbox');if(!box)return;
   box.textContent='';
   for(const a in BIND_NAMES){
-    const row=document.createElement('div');row.className='kbrow';row.dataset.a=a;
+    const row=document.createElement('div');row.className='kbrow';row.dataset.k=a;
     const nm=document.createElement('span');nm.textContent=BIND_NAMES[a];row.appendChild(nm);
     const chip=(txt,i)=>{
       const b=document.createElement('button');b.type='button';b.className='kbchip';b.textContent=txt;
@@ -1228,7 +1228,7 @@ function bindPoll(){
   }
   BPAD=now;
   const mix=document.getElementById('mixer');
-  if(mix&&!mix.hidden)for(const r of document.querySelectorAll('.kbrow'))r.classList.toggle('on',!!IN.held[r.dataset.a]);
+  if(mix&&!mix.hidden)for(const r of document.querySelectorAll('.kbrow'))r.classList.toggle('on',!!IN.held[r.dataset.k]);
 }
 function setupBinds(){
   bindLoad();
