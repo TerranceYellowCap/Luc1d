@@ -426,7 +426,9 @@ body.ndr #pausebtn::after,body.ndr #gcmdbtn::after,body.ndr #btns>div::after,bod
 #optswatch{display:block;width:100%;max-width:320px;margin:4px auto 0;border:2px solid #332d40}
 #optwalls{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px;margin-bottom:6px}
 .wallbtn{padding:3px;font-size:16px}.wallbtn canvas{display:block;width:100%;aspect-ratio:16/10;height:auto}
-.touchonly{display:none}.touchdev .touchonly{display:block}.keys p{font-size:18px;margin-bottom:3px}.touchdev .keys{display:none}
+#kbbox{margin:4px 0 6px}.kbrow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:3px 4px;border:2px solid transparent;font-size:20px;color:#1d1530}.kbrow.on{background:#fff3b8;border-color:#7a5cff}.kbrow>span{width:84px;flex:none}
+.kbchip{font:inherit;font-size:17px;line-height:1;color:#1d1530;background:#c9c5cf;border:2px solid;border-color:#fff #332d40 #332d40 #fff;padding:4px 7px;cursor:pointer;white-space:nowrap}.kbchip.wait{background:#ffd0ee;border-color:#332d40 #fff #fff #332d40}
+.touchonly{display:none}.touchdev .touchonly{display:block}.keys p{font-size:18px;margin-bottom:3px}
 #fps{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 46px);transform:translateX(-50%);z-index:30;pointer-events:none;font:17px "VT323",monospace;color:#9fff9f;background:#000b;padding:0 7px;white-space:nowrap}#fps[hidden]{display:none}
 #cvd{position:absolute;pointer-events:none}#cvd[hidden]{display:none}
 @media (max-height:470px){#opttabs button{font-size:15px;padding:2px 0}#mixer #optbody{height:calc(100vh - 128px);padding:5px 10px}.optlab{font-size:17px}.optnote{font-size:14px;margin:2px 0 3px}.seg button,.toggles button{font-size:16px;padding:2px 6px}.packbtn span{font-size:18px}.packbtn small{font-size:13px}.keys p{font-size:15px}#mixer .optdone .b{font-size:17px;padding:1px 14px;margin-top:3px}#mixer .optdone{padding-bottom:4px}#mixer .bar{font-size:16px}}

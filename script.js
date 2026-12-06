@@ -1069,12 +1069,9 @@ function press(a){
 }
 function pushDir(d){guideDir(d);IN.dirs.push({d,t:G.time,f:P.face});if(IN.dirs.length>12)IN.dirs.shift()}
 function release(a){IN.held[a]=false}
-const KEYS={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyS:'down',ArrowDown:'down',KeyW:'up',ArrowUp:'up',Space:'jump',KeyJ:'light',KeyZ:'light',KeyK:'heavy',KeyX:'heavy',KeyL:'dash',KeyI:'special',KeyC:'special',ShiftLeft:'dash',ShiftRight:'dash'};
-addEventListener('keydown',e=>{if(MIX.on){if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();e.stopImmediatePropagation();closeMixer()}return}if(CTL.on){if(e.code==='Escape'||e.code==='KeyP')closeControls();return}if(e.code==='Escape'||e.code==='KeyP'){togglePause();return}const a=KEYS[e.code];if(a){e.preventDefault();auInit();if(!e.repeat)press(a)}});
-addEventListener('keyup',e=>{const a=KEYS[e.code];if(a)release(a)});
+addEventListener('keydown',e=>{if(MIX.on){if(isPauseKey(e)){e.preventDefault();e.stopImmediatePropagation();closeMixer()}return}if(CTL.on){if(isPauseKey(e))closeControls();return}if(isPauseKey(e)){togglePause();return}const a=bindOf(e);if(a){e.preventDefault();auInit();if(!e.repeat)press(a)}});
+addEventListener('keyup',e=>{const a=bindOf(e);if(a&&a!=='pause')release(a)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('mousedown',e=>{if(G.touchRecent>performance.now()-800)return;auInit();if(e.button===0)press('light');if(e.button===2){e.preventDefault();press('heavy')}if(e.button===1){e.preventDefault();press('special')}});
-addEventListener('mouseup',e=>{if(e.button===0)release('light');if(e.button===2)release('heavy');if(e.button===1)release('special')});
 addEventListener('blur',()=>{IN.held={}});
 function setupTouch(){
   const ui=document.getElementById('touch');
@@ -1116,6 +1113,154 @@ function setupTouch(){
 
   IN.resetPad=()=>{fingers.clear();thumb=null;nub.style.translate='0 0';sync2();sync()};
 }
+
+const BIND_DEF={
+  left:['KeyA','ArrowLeft','Pad14','PadLeft'],
+  right:['KeyD','ArrowRight','Pad15','PadRight'],
+  up:['KeyW','ArrowUp','Pad12','PadUp'],
+  down:['KeyS','ArrowDown','Pad13','PadDown'],
+  jump:['Space','Pad0'],
+  light:['KeyJ','KeyZ','Mouse0','Pad2'],
+  heavy:['KeyK','KeyX','Mouse2','Pad3'],
+  special:['KeyI','KeyC','Mouse1','Pad5'],
+  dash:['KeyL','ShiftLeft','ShiftRight','Pad1'],
+  pause:['KeyP','Pad9']
+};
+const BIND_NAMES={left:'LEFT',right:'RIGHT',up:'UP (^)',down:'DOWN',jump:'JUMP',light:'LIGHT',heavy:'HEAVY',special:'S',dash:'DASH',pause:'PAUSE'};
+const BIND_MAX=6;
+const BIND={};
+let BMAP={};
+let BCAP=null;
+function bindDefaults(){for(const a in BIND_DEF)BIND[a]=BIND_DEF[a].slice()}
+function bindRebuild(){BMAP={};for(const a in BIND)for(const c of BIND[a])BMAP[c]=a}
+function bindLoad(){
+  bindDefaults();
+  try{
+    const s=JSON.parse(localStorage.getItem('lh-binds')||'null');
+    if(s&&typeof s==='object')for(const a in BIND_DEF)if(Array.isArray(s[a])){
+      const l=s[a].filter(c=>typeof c==='string'&&c.length<24).slice(0,BIND_MAX);BIND[a]=[...new Set(l)];
+    }
+  }catch(_){}
+  bindRebuild();
+}
+function bindSave(){try{localStorage.setItem('lh-binds',JSON.stringify(BIND))}catch(_){}}
+const kcode=e=>e.code&&e.code!=='Unidentified'?e.code:'Key#'+(e.keyCode||e.which||0);
+const bindOf=e=>BMAP[kcode(e)];
+const isPauseKey=e=>e.code==='Escape'||bindOf(e)==='pause';
+const PAD_NAMES=['A','B','X','Y','LB','RB','LT','RT','BACK','START','L3','R3','D-UP','D-DOWN','D-LEFT','D-RIGHT','HOME'];
+function bindLabel(c){
+  if(/^Key[A-Z]$/.test(c))return c.slice(3);
+  if(/^Digit\d$/.test(c))return c.slice(5);
+  if(/^Numpad/.test(c))return 'NUM '+c.slice(6).replace('Decimal','.').replace('Add','+').replace('Subtract','-').replace('Multiply','*').replace('Divide','/').toUpperCase();
+  const m=c.match(/^Mouse(\d+)$/);
+  if(m){const n=+m[1];return n===0?'LEFT CLICK':n===1?'MIDDLE CLICK':n===2?'RIGHT CLICK':n===3?'MOUSE 4 (BACK)':n===4?'MOUSE 5 (FWD)':'MOUSE '+(n+1)}
+  const p=c.match(/^Pad(\d+)$/);if(p)return 'PAD '+(PAD_NAMES[+p[1]]||'BTN '+p[1]);
+  const sp={PadLeft:'STICK LEFT',PadRight:'STICK RIGHT',PadUp:'STICK UP',PadDown:'STICK DOWN',WheelUp:'WHEEL UP',WheelDown:'WHEEL DOWN',
+    ArrowLeft:'LEFT ARROW',ArrowRight:'RIGHT ARROW',ArrowUp:'UP ARROW',ArrowDown:'DOWN ARROW',Space:'SPACE',ShiftLeft:'L-SHIFT',ShiftRight:'R-SHIFT',
+    ControlLeft:'L-CTRL',ControlRight:'R-CTRL',AltLeft:'L-ALT',AltRight:'R-ALT',Tab:'TAB',Enter:'ENTER',Backspace:'BACKSPACE',CapsLock:'CAPS',
+    Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',
+    Insert:'INSERT',Home:'HOME',End:'END',PageUp:'PAGE UP',PageDown:'PAGE DOWN',MetaLeft:'L-WIN',MetaRight:'R-WIN',ContextMenu:'MENU'};
+  if(sp[c])return sp[c];
+  if(/^F\d{1,2}$/.test(c))return c;
+  const k=c.match(/^Key#(\d+)$/);if(k)return 'KEY #'+k[1];
+  return c.toUpperCase();
+}
+function bindDown(code){
+  const a=BMAP[code];if(!a)return;
+  if(a==='pause'){if(MIX.on)closeMixer();else if(CTL.on)closeControls();else togglePause();return}
+  if(MIX.on||CTL.on)return;
+  press(a);
+}
+function bindUp(code){const a=BMAP[code];if(a&&a!=='pause')release(a)}
+function bindSet(a,i,code){
+  let stolen='';
+  for(const o in BIND){if(o===a)continue;const k=BIND[o].indexOf(code);if(k>=0){BIND[o].splice(k,1);stolen=BIND_NAMES[o]}}
+  const l=BIND[a],dup=l.indexOf(code);
+  if(i>=0&&i<l.length){if(dup>=0&&dup!==i){l.splice(dup,1);if(dup<i)i--}l[i]=code}
+  else if(dup<0&&l.length<BIND_MAX)l.push(code);
+  IN.held={};bindRebuild();bindSave();
+  bindMsg(stolen?bindLabel(code)+' MOVED HERE FROM '+stolen:bindLabel(code)+' → '+BIND_NAMES[a]);
+}
+function bindClear(a,i){if(i>=0&&i<BIND[a].length){BIND[a].splice(i,1);IN.held={};bindRebuild();bindSave();bindMsg('CLEARED')}}
+function bindMsg(t){const m=document.getElementById('kbmsg');if(m)m.textContent=t}
+function bindEndCap(){BCAP=null;bindRender()}
+function bindCapKey(e){
+  if(!BCAP)return false;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.repeat||['Meta'].includes(e.key))return true;
+  if(e.code==='Escape'){bindEndCap();bindMsg('CANCELLED');return true}
+  if(e.code==='Delete'){bindClear(BCAP.a,BCAP.i);bindEndCap();return true}
+  bindSet(BCAP.a,BCAP.i,kcode(e));bindEndCap();sfx('ui');return true;
+}
+function bindRender(){
+  const box=document.getElementById('kbbox');if(!box)return;
+  box.textContent='';
+  for(const a in BIND_NAMES){
+    const row=document.createElement('div');row.className='kbrow';row.dataset.a=a;
+    const nm=document.createElement('span');nm.textContent=BIND_NAMES[a];row.appendChild(nm);
+    const chip=(txt,i)=>{
+      const b=document.createElement('button');b.type='button';b.className='kbchip';b.textContent=txt;
+      const on=BCAP&&BCAP.a===a&&BCAP.i===i;
+      if(on){b.classList.add('wait');b.textContent='PRESS ANYTHING…'}
+      b.addEventListener('click',()=>{sfx('ui');if(on){bindEndCap();bindMsg('CANCELLED');return}BCAP={a,i};bindMsg('PRESS A KEY, MOUSE BUTTON, WHEEL OR PAD BUTTON · ESC CANCELS · DEL CLEARS');bindRender()});
+      row.appendChild(b);
+    };
+    BIND[a].forEach((c,i)=>chip(bindLabel(c),i));
+    if(BIND[a].length<BIND_MAX)chip('+',-1);
+    box.appendChild(row);
+  }
+}
+let BPAD={};
+function bindPoll(){
+  requestAnimationFrame(bindPoll);
+  let gp=null;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g&&g.connected){gp=g;break}}catch(_){}
+  const now={};
+  if(gp){
+    gp.buttons.forEach((b,i)=>{if(b.pressed||b.value>.55)now['Pad'+i]=1});
+    const x=gp.axes[0]||0,y=gp.axes[1]||0;
+    if(x<-.5)now.PadLeft=1;if(x>.5)now.PadRight=1;if(y<-.5)now.PadUp=1;if(y>.5)now.PadDown=1;
+  }
+  if(BCAP){
+    for(const c in now)if(!BPAD[c]){bindSet(BCAP.a,BCAP.i,c);bindEndCap();sfx('ui');break}
+  }else{
+    for(const c in now)if(!BPAD[c])bindDown(c);
+    for(const c in BPAD)if(!now[c])bindUp(c);
+  }
+  BPAD=now;
+  const mix=document.getElementById('mixer');
+  if(mix&&!mix.hidden)for(const r of document.querySelectorAll('.kbrow'))r.classList.toggle('on',!!IN.held[r.dataset.a]);
+}
+function setupBinds(){
+  bindLoad();
+  window.addEventListener('mousedown',e=>{
+    const c='Mouse'+e.button;
+    if(BCAP){
+      if(e.target.closest&&e.target.closest('.kbchip'))return;
+      e.preventDefault();e.stopImmediatePropagation();bindSet(BCAP.a,BCAP.i,c);bindEndCap();sfx('ui');return;
+    }
+    const a=BMAP[c];if(!a)return;
+    if(G.touchRecent>performance.now()-800)return;
+    if(e.button>=3){e.preventDefault();auInit();bindDown(c);return}
+    if(e.target!==cv)return;
+    auInit();if(e.button===1||e.button===2)e.preventDefault();bindDown(c);
+  },true);
+  window.addEventListener('mouseup',e=>{
+    const c='Mouse'+e.button;
+    if(BMAP[c]){if(e.button>=3||e.button===1)e.preventDefault();bindUp(c)}
+  },true);
+  window.addEventListener('auxclick',e=>{if(e.button>=3||BMAP['Mouse'+e.button])e.preventDefault()},true);
+  window.addEventListener('wheel',e=>{
+    const c=e.deltaY<0?'WheelUp':e.deltaY>0?'WheelDown':'';
+    if(BCAP&&c){e.preventDefault();bindSet(BCAP.a,BCAP.i,c);bindEndCap();sfx('ui');return}
+    if(!c||!BMAP[c]||e.target!==cv)return;
+    e.preventDefault();bindDown(c);setTimeout(()=>bindUp(c),90);
+  },{passive:false,capture:true});
+  window.addEventListener('keydown',bindCapKey,true);
+  const reset=document.getElementById('kbreset');
+  if(reset)reset.onclick=()=>{bindDefaults();bindRebuild();bindSave();IN.held={};BCAP=null;bindMsg('BACK TO NORMAL');bindRender();sfx('back')};
+  bindRender();bindPoll();
+}
+setupBinds();
 
 const PZ=.17;
 const H_=(t,x,y,w,h,dmg,kx,ky,o={})=>Object.assign({t,x,y,w,h,dmg,kx,ky,stun:.38,stop:.045,snd:'hit'},o);
